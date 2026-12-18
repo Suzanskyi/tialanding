@@ -63,3 +63,171 @@
 .tia-story .tia-story__col p{max-width:none;margin:0}
 }
 </style>
+<section aria-labelledby="tia-story-heading" class="tia-story">
+<div class="tia-story__panel">
+<div class="tia-story__head">
+<h2 class="tia-story__eyebrow" id="tia-story-heading">O marce</h2>
+</div>
+
+<div class="tia-story__grid">
+<article class="tia-story__card tia-story__card--lead"><span class="tia-story__tag">Filozofia</span>
+
+<p class="tia-story__lead"><strong>TIA Candles</strong> &mdash; marka świec zapachowych, w kt&oacute;rej aromaty mają moc budzenia żywych skojarzeń i ożywiania w wyobraźni dobrze znanych obraz&oacute;w: ulubionej porannej kawy, atmosfery kwitnących wiosną sad&oacute;w cytrusowych czy ciepła słodkiej wanilii.</p>
+</article>
+
+<article class="tia-story__card"><span class="tia-story__tag">Rzemiosło</span>
+
+<p class="tia-story__copy">Każda świeca TIA jest ręcznie tworzona ze 100% naturalnego wosku sojowego oraz wysokiej jakości kompozycji zapachowych. Minimalistyczny design świec pięknie wsp&oacute;łgra z każdym wnętrzem, czyniąc je doskonałym wyborem na przemyślany prezent na każdą okazję.</p>
+</article>
+
+<article class="tia-story__card"><span class="tia-story__tag">Rytuał</span>
+
+<p class="tia-story__copy">Niech każda chwila zapalania świecy TIA stanie się Twoim ulubionym rytuałem, a zapachy stworzą wok&oacute;ł Ciebie przestrzeń, w kt&oacute;rej możesz się zrelaksować, tworzyć i po prostu cieszyć chwilą.</p>
+</article>
+</div>
+</div>
+</section>
+<style type="text/css">.tia-story {
+  --tia-ink: #25211d;
+  --tia-text: #59524a;
+  --tia-gold: #8c6d43;
+  --tia-rule: #dfd3be;
+  --tia-ivory: #faf6ef;
+  --tia-surface: #fffdf9;
+  --tia-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  container-type: inline-size;
+  display: block;
+  max-width: 1120px;
+  margin: 16px auto;
+  color: var(--tia-ink);
+  font-family: inherit;
+}
+
+.tia-story,
+.tia-story * {
+  box-sizing: border-box;
+}
+
+.tia-story h2,
+.tia-story p {
+  margin: 0;
+  padding: 0;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.tia-story__panel {
+  position: relative;
+  padding: 32px 22px;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(140, 109, 67, 0.08), transparent 45%),
+    var(--tia-ivory);
+  border: 1px solid var(--tia-rule);
+  box-shadow: 0 12px 32px rgba(37, 33, 29, 0.04);
+}
+
+.tia-story__head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.tia-story__eyebrow {
+  flex: none;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--tia-gold);
+}
+
+.tia-story__rule {
+  flex: 1 1 auto;
+  height: 1px;
+  background: linear-gradient(90deg, var(--tia-rule), transparent);
+}
+
+.tia-story__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.tia-story__card {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 24px 22px;
+  border-radius: 12px;
+  background: var(--tia-surface);
+  border: 1px solid rgba(140, 109, 67, 0.22);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.tia-story__card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(140, 109, 67, 0.45);
+  box-shadow: 0 10px 24px rgba(37, 33, 29, 0.06);
+}
+
+.tia-story__tag {
+  display: inline-block;
+  margin-bottom: 14px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--tia-gold);
+}
+
+.tia-story__lead,
+.tia-story__copy {
+  font-family: var(--tia-serif);
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--tia-ink);
+  text-wrap: pretty;
+}
+
+.tia-story__lead {
+  font-style: normal;
+}
+
+.tia-story__lead strong {
+  font-style: normal;
+  font-weight: 600;
+}
+
+.tia-story__copy {
+  color: var(--tia-text);
+}
+
+@container (min-width: 780px) {
+  .tia-story__panel {
+    padding: 36px 32px;
+  }
+
+  .tia-story__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .tia-story__card {
+    padding: 26px 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tia-story__card {
+    transition: none;
+  }
+
+  .tia-story__card:hover {
+    transform: none;
+  }
+}
+</style>
