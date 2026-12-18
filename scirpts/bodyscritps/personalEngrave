@@ -2,6 +2,10 @@
      TIA CANDLES — PRODUCT PERSONALISATION + AWS LAMBDA
      Horoshop / Cartum
      Paste immediately after opening <body> tag.
+     v3: no divider line, text is moved with the mouse / finger
+         directly on the wooden lid, one size slider.
+         Extra fields sent to AWS: positionX, positionY,
+         positionNote, textSize
 ===================================================== -->
 
 <style>
@@ -151,23 +155,27 @@
 /* ROUND WOODEN LID PREVIEW */
 .tia-p-preview {
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 14px;
     min-height: 230px;
     margin: 0 0 21px;
-    padding: 20px;
+    padding: 20px 20px 16px;
     border-radius: 12px;
     background: #e9e3d9;
 }
 
 .tia-p-lid {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    --tia-x: 0px;
+    --tia-y: 40px;
+    --tia-scale: 1;
+
+    position: relative;
     width: 190px;
     height: 190px;
     flex: none;
-    padding: 20px;
+    overflow: hidden;
     border-radius: 50%;
     border: 1px solid #c5ad89;
     background:
@@ -190,45 +198,107 @@
         0 8px 18px rgba(60,45,25,.16);
 }
 
-.tia-p-lid-content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    text-align: center;
-}
-
 .tia-p-lid-logo {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
     color: #594832;
     font-family: "Cormorant Garamond", Georgia, serif;
     font-size: 30px;
     font-weight: 600;
     letter-spacing: 3px;
     line-height: 1;
+    pointer-events: none;
 }
 
-.tia-p-lid-divider {
-    width: 35px;
-    height: 1px;
-    margin: 9px 0;
-    background: rgba(89,72,50,.45);
+/* centre guide, shown while the text snaps to the middle */
+.tia-p-guide {
+    position: absolute;
+    top: 14px;
+    bottom: 14px;
+    left: 50%;
+    width: 1px;
+    background: repeating-linear-gradient(
+        to bottom,
+        rgba(89,72,50,.5) 0px,
+        rgba(89,72,50,.5) 4px,
+        transparent 4px,
+        transparent 8px
+    );
+    opacity: 0;
+    transition: opacity .12s ease;
+    pointer-events: none;
 }
 
+.tia-p-lid.is-snapped .tia-p-guide {
+    opacity: 1;
+}
+
+/* THE TEXT — drag it with the mouse / finger */
 .tia-p-preview-text {
-    max-width: 100%;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max-content;
+    max-width: 118px;
+    padding: 3px 6px;
+    border-radius: 4px;
+    transform: translate(
+        calc(-50% + var(--tia-x)),
+        calc(-50% + var(--tia-y))
+    );
     color: #594832;
     font-family: "Cormorant Garamond", Georgia, serif;
-    font-size: 17px;
+    font-size: calc(17px * var(--tia-scale));
+    font-weight: 500;
     line-height: 1.2;
     text-align: center;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+    text-shadow: 0 1px 0 rgba(255,255,255,.35);
+    outline: 1px dashed rgba(89,72,50,.28);
+    outline-offset: 2px;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.tia-p-preview-text:hover {
+    outline-color: rgba(89,72,50,.6);
+}
+
+.tia-p-preview-text:focus-visible {
+    outline: 2px solid #292521;
+}
+
+.tia-p-preview-text.is-dragging {
+    cursor: grabbing;
+    outline-color: rgba(89,72,50,.75);
 }
 
 .tia-p-preview-text.is-empty {
-    opacity: .4;
+    opacity: .45;
     font-size: 13px;
+}
+
+.tia-p-drag-hint {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    color: #716b63;
+    font-size: 12px;
+    line-height: 1.3;
+    text-align: center;
+}
+
+.tia-p-drag-hint svg {
+    width: 14px;
+    height: 14px;
+    flex: none;
 }
 
 /* INPUTS */
@@ -258,7 +328,7 @@
 }
 
 .tia-p-textarea {
-    min-height: 105px;
+    min-height: 92px;
     resize: vertical;
 }
 
@@ -291,8 +361,46 @@
     font-variant-numeric: tabular-nums;
 }
 
+.tia-p-count.is-over {
+    color: #9b4545;
+    font-weight: 600;
+}
+
+/* SIZE SLIDER */
+.tia-p-size {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 18px;
+}
+
+.tia-p-size .tia-p-label {
+    flex: none;
+    margin: 0;
+}
+
+.tia-p-size input[type="range"] {
+    flex: 1;
+    min-width: 0;
+    height: 24px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    accent-color: #292521;
+    cursor: pointer;
+}
+
+.tia-p-size-value {
+    flex: none;
+    width: 42px;
+    color: #827a70;
+    font-size: 12px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
 .tia-p-note {
-    margin: 13px 0 0;
+    margin: 16px 0 0;
     padding: 0;
     color: #827a70;
     font-size: 12px;
@@ -378,16 +486,15 @@
     .tia-p-actions {
         flex-direction: column;
     }
-
-    .tia-p-lid {
-        width: 175px;
-        height: 175px;
-    }
 }
 
 @media(prefers-reduced-motion: reduce) {
     .tia-personalise-dialog[open] {
         animation: none;
+    }
+
+    .tia-p-guide {
+        transition: none;
     }
 }
 </style>
@@ -420,15 +527,23 @@
             Make your candle even more special with a personal message.
         </p>
 
+        <!-- LIVE PREVIEW OF THE WOODEN LID: drag the text -->
         <div class="tia-p-preview">
-            <div class="tia-p-lid">
-                <div class="tia-p-lid-content">
-                    <div class="tia-p-lid-logo">TIA</div>
-                    <div class="tia-p-lid-divider"></div>
-                    <span class="tia-p-preview-text is-empty"
-                          id="tia-p-preview-text">Your message here</span>
-                </div>
+            <div class="tia-p-lid" id="tia-p-lid">
+                <div class="tia-p-lid-logo">TIA</div>
+                <span class="tia-p-guide" aria-hidden="true"></span>
+                <span class="tia-p-preview-text is-empty"
+                      id="tia-p-preview-text"
+                      tabindex="0"
+                      aria-describedby="tia-p-drag-hint">Your message here</span>
             </div>
+
+            <p class="tia-p-drag-hint" id="tia-p-drag-hint">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/>
+                </svg>
+                <span id="tia-p-drag-hint-text">Drag the text on the lid to move it.</span>
+            </p>
         </div>
 
         <label class="tia-p-label" for="tia-p-text" id="tia-p-label">
@@ -438,7 +553,7 @@
         <textarea
             id="tia-p-text"
             class="tia-p-textarea"
-            maxlength="200"
+            maxlength="120"
             rows="3"
             placeholder="For Mia, with love"></textarea>
 
@@ -446,7 +561,13 @@
             <span id="tia-p-hint">
                 Your message will be engraved on the gift box.
             </span>
-            <span class="tia-p-count" id="tia-p-count">0 / 200</span>
+            <span class="tia-p-count" id="tia-p-count">0 / 120</span>
+        </div>
+
+        <div class="tia-p-size">
+            <label class="tia-p-label" for="tia-p-size" id="tia-p-size-label">Size</label>
+            <input type="range" id="tia-p-size" min="60" max="140" step="5" value="100">
+            <span class="tia-p-size-value" id="tia-p-size-value">100%</span>
         </div>
 
         <div class="tia-p-contact-wrap">
@@ -491,7 +612,14 @@
     if (window.__tiaPersonalisationLoaded) return;
     window.__tiaPersonalisationLoaded = true;
 
-    const MAX_CHARS = 200;
+    /* hard cap of the text box (the real limit is "does it fit on the lid") */
+    const MAX_CHARS = 120;
+
+    /* lid geometry, in preview pixels */
+    const LID_SIZE = 190;
+    const LID_RADIUS = 86;      // usable radius inside the rim
+    const LOGO_CLEARANCE = 25;  // text starts this far below the centre when not moved by hand
+    const SNAP_DISTANCE = 3;    // text snaps to the vertical centre line within this distance
 
     /* AWS LAMBDA */
     const AWS_ENDPOINT =
@@ -509,10 +637,13 @@
             hint: 'Your message will be engraved on the gift box.',
             note: 'Please check your spelling. We engrave exactly the text you provide.',
             preview: 'Your message here',
+            dragHint: 'Drag the text on the lid to move it.',
+            sizeLabel: 'Size',
             save: 'Save personalisation',
             saving: 'Sending...',
             remove: 'Remove',
             required: 'Please enter your personalisation text.',
+            tooLong: 'This text does not fit on the lid. Please shorten it or make it smaller.',
             contactLabel: 'Your email or phone number',
             contactPlaceholder: 'Email address or phone number',
             contactRequired: 'Please enter your email or phone number.',
@@ -530,10 +661,13 @@
             hint: 'Je bericht wordt op de geschenkdoos gegraveerd.',
             note: 'Controleer de spelling. We graveren precies de tekst die je opgeeft.',
             preview: 'Jouw bericht',
+            dragHint: 'Sleep de tekst over het deksel om hem te verplaatsen.',
+            sizeLabel: 'Grootte',
             save: 'Personalisatie opslaan',
             saving: 'Verzenden...',
             remove: 'Verwijderen',
             required: 'Vul eerst je tekst in.',
+            tooLong: 'Deze tekst past niet op het deksel. Maak hem korter of kleiner.',
             contactLabel: 'Je e-mailadres of telefoonnummer',
             contactPlaceholder: 'E-mailadres of telefoonnummer',
             contactRequired: 'Vul je e-mailadres of telefoonnummer in.',
@@ -551,10 +685,13 @@
             hint: 'Wiadomość zostanie wygrawerowana na pudełku.',
             note: 'Sprawdź pisownię. Grawerujemy dokładnie podany tekst.',
             preview: 'Twoja wiadomość',
+            dragHint: 'Przeciągnij tekst na wieczku, aby go przesunąć.',
+            sizeLabel: 'Rozmiar',
             save: 'Zapisz personalizację',
             saving: 'Wysyłanie...',
             remove: 'Usuń',
             required: 'Najpierw wpisz tekst.',
+            tooLong: 'Ten tekst nie mieści się na wieczku. Skróć go lub zmniejsz.',
             contactLabel: 'Twój adres e-mail lub numer telefonu',
             contactPlaceholder: 'Adres e-mail lub numer telefonu',
             contactRequired: 'Wpisz adres e-mail lub numer telefonu.',
@@ -572,10 +709,13 @@
             hint: 'Напис буде вигравіювано на подарунковій коробці.',
             note: 'Перевірте правопис. Ми гравіюємо саме вказаний вами текст.',
             preview: 'Ваш напис',
+            dragHint: 'Перетягніть текст на кришці, щоб перемістити його.',
+            sizeLabel: 'Розмір',
             save: 'Зберегти персоналізацію',
             saving: 'Надсилання...',
             remove: 'Видалити',
             required: 'Спочатку введіть текст.',
+            tooLong: 'Цей текст не вміщується на кришці. Скоротіть його або зменшіть.',
             contactLabel: 'Ваш email або номер телефону',
             contactPlaceholder: 'Email або номер телефону',
             contactRequired: 'Введіть email або номер телефону.',
@@ -585,9 +725,11 @@
         }
     };
 
-    const langCode = (document.documentElement.lang || 'en')
+    let langCode = (document.documentElement.lang || 'en')
         .toLowerCase()
         .split('-')[0];
+
+    if (langCode === 'ua') langCode = 'uk';
 
     const L = translations[langCode] || translations.en;
 
@@ -601,6 +743,9 @@
     const contactInput = $('tia-p-contact');
     const saveButton = $('tia-p-save');
     const statusBox = $('tia-p-status');
+    const lid = $('tia-p-lid');
+    const sizeInput = $('tia-p-size');
+    const sizeValue = $('tia-p-size-value');
 
     if (!dialog || !textarea || !preview || !contactInput) return;
 
@@ -612,6 +757,8 @@
     $('tia-p-remove').textContent = L.remove;
     $('tia-p-label').textContent = L.label;
     $('tia-p-contact-label').textContent = L.contactLabel;
+    $('tia-p-size-label').textContent = L.sizeLabel;
+    $('tia-p-drag-hint-text').textContent = L.dragHint;
 
     textarea.placeholder = L.placeholder;
     textarea.maxLength = MAX_CHARS;
@@ -622,6 +769,152 @@
     let activeButton = null;
     let activeInput = null;
     let isSending = false;
+
+    /* PLACEMENT OF THE TEXT ON THE LID
+       x / y = offset of the text centre from the lid centre, in preview px (y positive = down).
+       manual = false -> text sits automatically under the logo. */
+    const placement = { manual: false, x: 0, y: 0 };
+
+    function getScale() {
+        return (parseInt(sizeInput.value, 10) || 100) / 100;
+    }
+
+    /* keeps the whole text box inside the circle */
+    function clampPosition(x, y) {
+        const halfW = preview.offsetWidth / 2;
+        const halfH = preview.offsetHeight / 2;
+
+        if (!halfW || !halfH) return { x: x, y: y };
+
+        const fits = (px, py) =>
+            Math.hypot(Math.abs(px) + halfW, Math.abs(py) + halfH) <= LID_RADIUS;
+
+        if (fits(x, y)) return { x: x, y: y };
+
+        let low = 0;
+        let high = 1;
+
+        for (let i = 0; i < 16; i++) {
+            const mid = (low + high) / 2;
+            if (fits(x * mid, y * mid)) low = mid; else high = mid;
+        }
+
+        return { x: x * low, y: y * low };
+    }
+
+    function textFitsLid() {
+        const width = preview.offsetWidth;
+        const height = preview.offsetHeight;
+
+        if (!width || !height) return true;
+
+        return Math.hypot(width / 2, height / 2) <= LID_RADIUS;
+    }
+
+    function applyPlacement(isDragging) {
+        lid.style.setProperty('--tia-scale', getScale());
+
+        const halfHeight = preview.offsetHeight / 2;
+
+        const wantedX = placement.manual ? placement.x : 0;
+        const wantedY = placement.manual
+            ? placement.y
+            : LOGO_CLEARANCE + halfHeight;
+
+        const result = clampPosition(wantedX, wantedY);
+
+        placement.x = result.x;
+        placement.y = result.y;
+
+        lid.style.setProperty('--tia-x', result.x + 'px');
+        lid.style.setProperty('--tia-y', result.y + 'px');
+
+        lid.classList.toggle('is-snapped', !!isDragging && Math.abs(result.x) < 0.5);
+    }
+
+    function setPlacement(x, y, snap, isDragging) {
+        if (snap && Math.abs(x) < SNAP_DISTANCE) x = 0;
+
+        placement.manual = true;
+        placement.x = x;
+        placement.y = y;
+
+        applyPlacement(isDragging);
+    }
+
+    function resetPlacement() {
+        placement.manual = false;
+        placement.x = 0;
+        placement.y = 0;
+        sizeInput.value = 100;
+    }
+
+    /* DRAG WITH MOUSE / FINGER */
+    let drag = null;
+
+    preview.addEventListener('pointerdown', function (event) {
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+
+        const rect = lid.getBoundingClientRect();
+
+        drag = {
+            id: event.pointerId,
+            startX: event.clientX,
+            startY: event.clientY,
+            originX: placement.x,
+            originY: placement.y,
+            ratio: rect.width ? rect.width / LID_SIZE : 1
+        };
+
+        try {
+            preview.setPointerCapture(event.pointerId);
+        } catch (e) {}
+
+        preview.classList.add('is-dragging');
+        event.preventDefault();
+    });
+
+    preview.addEventListener('pointermove', function (event) {
+        if (!drag || event.pointerId !== drag.id) return;
+
+        const dx = (event.clientX - drag.startX) / drag.ratio;
+        const dy = (event.clientY - drag.startY) / drag.ratio;
+
+        setPlacement(drag.originX + dx, drag.originY + dy, true, true);
+    });
+
+    function endDrag(event) {
+        if (!drag || event.pointerId !== drag.id) return;
+
+        drag = null;
+        preview.classList.remove('is-dragging');
+        lid.classList.remove('is-snapped');
+    }
+
+    preview.addEventListener('pointerup', endDrag);
+    preview.addEventListener('pointercancel', endDrag);
+
+    /* double click = back to the automatic place under the logo */
+    preview.addEventListener('dblclick', function () {
+        placement.manual = false;
+        applyPlacement();
+    });
+
+    /* keyboard: arrow keys move the text (Shift = bigger steps) */
+    preview.addEventListener('keydown', function (event) {
+        const step = event.shiftKey ? 8 : 2;
+        let dx = 0;
+        let dy = 0;
+
+        if (event.key === 'ArrowLeft') dx = -step;
+        else if (event.key === 'ArrowRight') dx = step;
+        else if (event.key === 'ArrowUp') dy = -step;
+        else if (event.key === 'ArrowDown') dy = step;
+        else return;
+
+        event.preventDefault();
+        setPlacement(placement.x + dx, placement.y + dy, false, false);
+    });
 
     /* PRODUCT IDENTIFICATION */
     function getProductId(counter) {
@@ -691,11 +984,17 @@
     /* PREVIEW */
     function updatePreview() {
         const value = textarea.value;
+        const hasText = value.trim().length > 0;
 
-        preview.textContent = value.trim() ? value : L.preview;
-        preview.classList.toggle('is-empty', !value.trim());
+        preview.textContent = hasText ? value : L.preview;
+        preview.classList.toggle('is-empty', !hasText);
+
+        sizeValue.textContent = Math.round(getScale() * 100) + '%';
+
+        applyPlacement();
 
         count.textContent = value.length + ' / ' + MAX_CHARS;
+        count.classList.toggle('is-over', hasText && !textFitsLid());
     }
 
     textarea.addEventListener('input', function () {
@@ -703,7 +1002,19 @@
         clearStatus();
     });
 
+    sizeInput.addEventListener('input', function () {
+        updatePreview();
+        clearStatus();
+    });
+
     contactInput.addEventListener('input', clearStatus);
+
+    /* the text box changes size once the web font has loaded */
+    if (document.fonts && document.fonts.addEventListener) {
+        document.fonts.addEventListener('loadingdone', function () {
+            if (dialog.open) updatePreview();
+        });
+    }
 
     /* BUTTON STATE */
     function updateButton() {
@@ -733,7 +1044,11 @@
         textarea.value = activeInput.value || '';
         contactInput.value = counter.dataset.tiaContact || '';
 
-        updatePreview();
+        placement.manual = counter.dataset.tiaManual === '1';
+        placement.x = parseFloat(counter.dataset.tiaX) || 0;
+        placement.y = parseFloat(counter.dataset.tiaY) || 0;
+        sizeInput.value = counter.dataset.tiaScale || 100;
+
         updateButton();
         clearStatus();
 
@@ -742,6 +1057,9 @@
         } else {
             dialog.setAttribute('open', '');
         }
+
+        /* measured after the popup is visible */
+        updatePreview();
 
         setTimeout(() => textarea.focus(), 50);
     }
@@ -802,6 +1120,19 @@
         nativeAddButton.click();
     }
 
+    /* readable description of the position, for the email */
+    function describePosition(xPercent, yPercent) {
+        const horizontal = Math.abs(xPercent) < 2
+            ? 'centred horizontally'
+            : Math.abs(xPercent) + '% ' + (xPercent < 0 ? 'left' : 'right') + ' of the centre';
+
+        const vertical = Math.abs(yPercent) < 2
+            ? 'at the vertical centre'
+            : Math.abs(yPercent) + '% ' + (yPercent < 0 ? 'above' : 'below') + ' the centre';
+
+        return horizontal + ', ' + vertical + ' (percent of the lid diameter)';
+    }
+
     /* SAVE + SEND + ADD TO CART */
     saveButton.addEventListener('click', async function () {
         if (isSending) return;
@@ -811,6 +1142,12 @@
 
         if (!value) {
             showStatus(L.required, 'error');
+            textarea.focus();
+            return;
+        }
+
+        if (!textFitsLid()) {
+            showStatus(L.tooLong, 'error');
             textarea.focus();
             return;
         }
@@ -843,9 +1180,21 @@
         const productUrl = window.location.href;
         const quantity = getProductQuantity(activeProduct);
 
+        /* offset of the text centre from the lid centre,
+           in percent of the lid diameter (y positive = down) */
+        const positionX = Math.round(placement.x / LID_SIZE * 1000) / 10;
+        const positionY = Math.round(placement.y / LID_SIZE * 1000) / 10;
+
         const payload = {
             engraving: value,
             placement: 'Gift box wooden lid',
+
+            // NEW: where and how big the text should be engraved
+            positionX: positionX,
+            positionY: positionY,
+            positionNote: describePosition(positionX, positionY),
+            textSize: Math.round(getScale() * 100),   // percent, 100 = standard size
+
             contact: contact,
 
             productId: productId,
@@ -864,12 +1213,16 @@
 
         try {
             // First send the engraving request to AWS.
-            const awsResult = await sendToAWS(payload);
+            await sendToAWS(payload);
 
             // Save locally after AWS confirms success.
             activeInput.value = value;
             activeProduct.dataset.tiaEngraving = value;
             activeProduct.dataset.tiaContact = contact;
+            activeProduct.dataset.tiaManual = placement.manual ? '1' : '0';
+            activeProduct.dataset.tiaX = String(placement.x);
+            activeProduct.dataset.tiaY = String(placement.y);
+            activeProduct.dataset.tiaScale = String(Math.round(getScale() * 100));
 
             nativeAddButton.dataset.tiaEngraving = value;
 
@@ -904,6 +1257,10 @@
             activeInput.value = '';
             delete activeProduct.dataset.tiaEngraving;
             delete activeProduct.dataset.tiaContact;
+            delete activeProduct.dataset.tiaManual;
+            delete activeProduct.dataset.tiaX;
+            delete activeProduct.dataset.tiaY;
+            delete activeProduct.dataset.tiaScale;
         }
 
         const buyButton = activeProduct?.closest(
@@ -915,6 +1272,7 @@
         }
 
         contactInput.value = '';
+        resetPlacement();
 
         updatePreview();
         updateButton();
