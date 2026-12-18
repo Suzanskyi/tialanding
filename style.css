@@ -1,0 +1,277 @@
+.timetable {
+    display: none;
+}
+ul.catalog-carousel__wrap.promo-slider-list {
+    justify-content: center;
+}
+
+.product-header__code { // Продуктова сторінка, артикул
+    display: none;
+}
+
+
+/* TIA Story alignment fix */
+.tia-story {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto !important;
+    padding: 0;
+}
+
+.tia-story__panel {
+    width: 100%;
+    margin: 0;
+}
+
+/* Prevent parent from clipping the section */
+section.frontInfo-about .frontInfo-text {
+    overflow: visible;
+}
+
+///Small comment 
+/* Single clean card border on existing reviews (no double box) */
+.product-reviews .reviews__inner > .p-review {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+.product-reviews .p-review__body {
+  background: #ffffff;
+  border: 1px solid #e7e5e0;
+  border-radius: 14px;
+  padding: 18px 22px;
+  box-shadow: 0 4px 16px rgba(24, 24, 27, 0.03);
+}
+
+/* Nested replies stay subtle inside the parent card */
+.product-reviews .p-review .p-review .p-review__body {
+  margin-top: 12px;
+  background: #faf9f7;
+  box-shadow: none;
+}
+
+
+/* 1. Існуючі відгуки покупців: одна чиста картка без подвійної рамки */
+.product-reviews .reviews__inner > .p-review {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+.product-reviews .p-review__body {
+  background: #ffffff;
+  border: 1px solid #e7e5e0;
+  border-radius: 14px;
+  padding: 16px 20px;
+  box-shadow: 0 4px 16px rgba(24, 24, 27, 0.03);
+}
+
+.product-reviews .p-review .p-review .p-review__body {
+  margin-top: 10px;
+  background: #faf9f7;
+  box-shadow: none;
+}
+
+/* 2. Форма «A new review or comment»: компактна, по центру, біла, без зайвих відступів */
+.product-reviews .reviews__add-comment {
+  width: 100%;
+  max-width: 560px;
+  margin: 14px auto 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #e7e5e0;
+  box-shadow: 0 6px 20px rgba(24, 24, 27, 0.04);
+  font-family: inherit;
+}
+
+.product-reviews .reviews__add-comment .p-review-add__heading {
+  margin: 0 0 8px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: #18181b;
+}
+
+.product-reviews .reviews__add-comment .p-review-add__body {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+}
+
+.product-reviews .reviews__add-comment .p-review-add__photo {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: #f4f4f5;
+  border: 1px solid #e4e4e7;
+  display: grid;
+  place-items: center;
+}
+
+.product-reviews .reviews__add-comment .p-review-add__photo svg {
+  width: 15px;
+  height: 15px;
+  fill: #71717a;
+}
+
+.product-reviews .reviews__add-comment .p-review-add__form,
+.product-reviews .reviews__add-comment .p-review-add__form-column {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.product-reviews .reviews__add-comment .p-review-add__form-column--inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.product-reviews .reviews__add-comment .p-review-add__form-column,
+.product-reviews .reviews__add-comment .p-review-add__form-column > *,
+.product-reviews .reviews__add-comment .form-field,
+.product-reviews .reviews__add-comment .p-review-add__form-row {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+.product-reviews .reviews__add-comment .field,
+.product-reviews .reviews__add-comment input.field,
+.product-reviews .reviews__add-comment textarea.field {
+  width: 100%;
+  min-height: 34px;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid #e4e4e7;
+  background: #ffffff;
+  color: #18181b;
+  font-size: 13px;
+  line-height: 1.35;
+  box-sizing: border-box;
+  box-shadow: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.product-reviews .reviews__add-comment textarea.field.__text {
+  min-height: 64px;
+  padding: 7px 10px;
+  resize: vertical;
+}
+
+.product-reviews .reviews__add-comment .field::placeholder {
+  color: #a1a1aa;
+}
+
+.product-reviews .reviews__add-comment .field:hover {
+  border-color: #d4d4d8;
+}
+
+.product-reviews .reviews__add-comment .field:focus {
+  outline: none;
+  border-color: #18181b;
+  box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.08);
+}
+
+.product-reviews .reviews__add-comment .p-rating {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  font-size: 12.5px;
+  color: #52525b;
+}
+
+.product-reviews .reviews__add-comment .productRating-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.product-reviews .reviews__add-comment .productRating-star {
+  display: inline-flex;
+  padding: 2px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.product-reviews .reviews__add-comment .productRating-star .icon {
+  width: 16px;
+  height: 16px;
+  fill: #e4e4e7;
+  transition: fill 0.15s ease, transform 0.15s ease;
+}
+
+.product-reviews .reviews__add-comment .productRating-star:hover {
+  transform: translateY(-1px);
+}
+
+.product-reviews .reviews__add-comment .productRating-star.__active .icon,
+.product-reviews .reviews__add-comment .productRating-star:hover .icon {
+  fill: #18181b;
+}
+
+.product-reviews .reviews__add-comment .btn,
+.product-reviews .reviews__add-comment .btn.__special,
+.product-reviews .reviews__add-comment button[type="submit"] {
+  align-self: flex-start;
+  width: auto;
+  min-width: 104px;
+  height: 34px;
+  padding: 0 16px;
+  margin: 2px 0 0;
+  border: 1px solid #18181b;
+  border-radius: 9px;
+  background: #18181b;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: none;
+  cursor: pointer;
+  transition: background-color 0.16s ease, transform 0.12s ease;
+}
+
+.product-reviews .reviews__add-comment .btn:hover,
+.product-reviews .reviews__add-comment .btn.__special:hover,
+.product-reviews .reviews__add-comment button[type="submit"]:hover {
+  background: #27272a;
+}
+
+@media (max-width: 640px) {
+  .product-reviews .reviews__add-comment {
+    max-width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+  }
+
+  .product-reviews .reviews__add-comment .p-review-add__body {
+    grid-template-columns: 1fr;
+  }
+
+  .product-reviews .reviews__add-comment .p-review-add__photo {
+    display: none;
+  }
+
+  .product-reviews .reviews__add-comment .p-review-add__form-column--inputs {
+    grid-template-columns: 1fr;
+  }
+
+  .product-reviews .reviews__add-comment .btn,
+  .product-reviews .reviews__add-comment button[type="submit"] {
+    width: 100%;
+  }
+}
+
