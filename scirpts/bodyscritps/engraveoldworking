@@ -1,0 +1,992 @@
+<!-- =====================================================
+     TIA CANDLES — PRODUCT PERSONALISATION + AWS LAMBDA
+     Horoshop / Cartum
+     Paste immediately after opening <body> tag.
+===================================================== -->
+
+<style>
+.tia-personalise-btn,
+.tia-personalise-dialog,
+.tia-personalise-dialog * {
+    box-sizing: border-box;
+}
+
+/* BUTTON */
+.tia-personalise-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    margin: 0 0 0 10px !important;
+    padding: 11px 17px !important;
+    border: 1px solid #d8d1c7 !important;
+    border-radius: 30px !important;
+    background: #fff !important;
+    color: #292521 !important;
+    font-family: inherit !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    line-height: 1.2 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+    cursor: pointer;
+    box-shadow: none !important;
+    transition: all .2s ease;
+}
+
+.tia-personalise-btn:hover {
+    background: #292521 !important;
+    color: #fff !important;
+    border-color: #292521 !important;
+}
+
+.tia-personalise-btn svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+}
+
+.tia-personalise-btn.is-saved {
+    border-color: #9baa91 !important;
+    color: #526b4c !important;
+}
+
+.product-order__block--buy {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* POPUP */
+.tia-personalise-dialog {
+    width: calc(100% - 24px);
+    max-width: 470px;
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 18px;
+    background: #fff;
+    color: #292521;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.6;
+    text-align: left;
+    box-shadow: 0 25px 80px rgba(0,0,0,.25);
+    overflow: auto;
+}
+
+.tia-personalise-dialog::backdrop {
+    background: rgba(25,22,19,.58);
+    backdrop-filter: blur(3px);
+}
+
+.tia-personalise-dialog[open] {
+    animation: tiaPersonaliseIn .2s ease-out;
+}
+
+@keyframes tiaPersonaliseIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(.98);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.tia-p-inner {
+    position: relative;
+    padding: 30px 26px 26px;
+}
+
+.tia-p-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #292521;
+    cursor: pointer;
+}
+
+.tia-p-close:hover {
+    background: #f3f0eb;
+}
+
+.tia-p-close svg {
+    width: 18px;
+    height: 18px;
+}
+
+.tia-p-title {
+    margin: 0 42px 8px 0;
+    padding: 0;
+    color: #292521;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 32px;
+    font-weight: 500;
+    line-height: 1.15;
+    text-transform: none;
+}
+
+.tia-p-intro {
+    margin: 0 0 20px;
+    padding: 0;
+    color: #716b63;
+    font-size: 14px;
+}
+
+/* ROUND WOODEN LID PREVIEW */
+.tia-p-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 230px;
+    margin: 0 0 21px;
+    padding: 20px;
+    border-radius: 12px;
+    background: #e9e3d9;
+}
+
+.tia-p-lid {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 190px;
+    height: 190px;
+    flex: none;
+    padding: 20px;
+    border-radius: 50%;
+    border: 1px solid #c5ad89;
+    background:
+        repeating-linear-gradient(
+            8deg,
+            rgba(116, 83, 48, .035) 0px,
+            rgba(116, 83, 48, .035) 1px,
+            transparent 2px,
+            transparent 7px
+        ),
+        radial-gradient(
+            circle at 35% 30%,
+            #f2e5ce 0%,
+            #e4d2b4 65%,
+            #d5bd9b 100%
+        );
+    box-shadow:
+        inset 0 0 0 5px rgba(255,255,255,.16),
+        inset 0 0 0 6px rgba(130,98,61,.12),
+        0 8px 18px rgba(60,45,25,.16);
+}
+
+.tia-p-lid-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    text-align: center;
+}
+
+.tia-p-lid-logo {
+    color: #594832;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    line-height: 1;
+}
+
+.tia-p-lid-divider {
+    width: 35px;
+    height: 1px;
+    margin: 9px 0;
+    background: rgba(89,72,50,.45);
+}
+
+.tia-p-preview-text {
+    max-width: 100%;
+    color: #594832;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 17px;
+    line-height: 1.2;
+    text-align: center;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.tia-p-preview-text.is-empty {
+    opacity: .4;
+    font-size: 13px;
+}
+
+/* INPUTS */
+.tia-p-label {
+    display: block;
+    margin: 0 0 7px;
+    padding: 0;
+    color: #292521;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.tia-p-textarea,
+.tia-p-contact {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid #d9d2c7;
+    border-radius: 10px;
+    background: #fff;
+    color: #292521;
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1.5;
+    box-shadow: none;
+}
+
+.tia-p-textarea {
+    min-height: 105px;
+    resize: vertical;
+}
+
+.tia-p-contact {
+    min-height: 46px;
+}
+
+.tia-p-textarea:focus,
+.tia-p-contact:focus {
+    outline: none;
+    border-color: #292521;
+    box-shadow: 0 0 0 3px rgba(41,37,33,.08);
+}
+
+.tia-p-contact-wrap {
+    margin-top: 19px;
+}
+
+.tia-p-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 7px;
+    color: #827a70;
+    font-size: 12px;
+}
+
+.tia-p-count {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+}
+
+.tia-p-note {
+    margin: 13px 0 0;
+    padding: 0;
+    color: #827a70;
+    font-size: 12px;
+}
+
+.tia-p-status {
+    display: none;
+    margin: 13px 0 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.tia-p-status.is-success {
+    display: block;
+    background: #eef3eb;
+    color: #526b4c;
+}
+
+.tia-p-status.is-error {
+    display: block;
+    background: #f9eeee;
+    color: #9b4545;
+}
+
+.tia-p-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 23px;
+}
+
+.tia-p-save,
+.tia-p-remove {
+    min-height: 46px;
+    padding: 12px 18px;
+    border-radius: 30px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tia-p-save {
+    flex: 1;
+    border: 1px solid #292521;
+    background: #292521;
+    color: #fff;
+}
+
+.tia-p-save:hover {
+    background: #494139;
+}
+
+.tia-p-save:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
+.tia-p-remove {
+    border: 1px solid #ded8ce;
+    background: #fff;
+    color: #655e55;
+}
+
+@media(max-width: 600px) {
+    .product-order__block--buy {
+        flex-wrap: wrap;
+    }
+
+    .tia-personalise-btn {
+        margin: 0 !important;
+    }
+
+    .tia-p-inner {
+        padding: 27px 19px 21px;
+    }
+
+    .tia-p-title {
+        font-size: 27px;
+    }
+
+    .tia-p-actions {
+        flex-direction: column;
+    }
+
+    .tia-p-lid {
+        width: 175px;
+        height: 175px;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    .tia-personalise-dialog[open] {
+        animation: none;
+    }
+}
+</style>
+
+<!-- PERSONALISATION POPUP -->
+<dialog class="tia-personalise-dialog"
+        id="tia-personalise-dialog"
+        aria-labelledby="tia-p-title">
+
+    <div class="tia-p-inner">
+
+        <button type="button"
+                class="tia-p-close"
+                id="tia-p-close"
+                aria-label="Close">
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round">
+                <path d="M6 6l12 12M18 6L6 18"/>
+            </svg>
+        </button>
+
+        <h2 class="tia-p-title" id="tia-p-title">
+            Personalise your gift
+        </h2>
+
+        <p class="tia-p-intro" id="tia-p-intro">
+            Make your candle even more special with a personal message.
+        </p>
+
+        <div class="tia-p-preview">
+            <div class="tia-p-lid">
+                <div class="tia-p-lid-content">
+                    <div class="tia-p-lid-logo">TIA</div>
+                    <div class="tia-p-lid-divider"></div>
+                    <span class="tia-p-preview-text is-empty"
+                          id="tia-p-preview-text">Your message here</span>
+                </div>
+            </div>
+        </div>
+
+        <label class="tia-p-label" for="tia-p-text" id="tia-p-label">
+            Your engraving text
+        </label>
+
+        <textarea
+            id="tia-p-text"
+            class="tia-p-textarea"
+            maxlength="200"
+            rows="3"
+            placeholder="For Mia, with love"></textarea>
+
+        <div class="tia-p-meta">
+            <span id="tia-p-hint">
+                Your message will be engraved on the gift box.
+            </span>
+            <span class="tia-p-count" id="tia-p-count">0 / 200</span>
+        </div>
+
+        <div class="tia-p-contact-wrap">
+            <label class="tia-p-label" for="tia-p-contact" id="tia-p-contact-label">
+                Your email or phone number
+            </label>
+
+            <input
+                type="text"
+                id="tia-p-contact"
+                class="tia-p-contact"
+                autocomplete="email"
+                placeholder="Email address or phone number">
+        </div>
+
+        <p class="tia-p-note" id="tia-p-note">
+            Please check your spelling. We engrave exactly the text you provide.
+        </p>
+
+        <div class="tia-p-status" id="tia-p-status" role="status" aria-live="polite"></div>
+
+        <div class="tia-p-actions">
+            <button type="button"
+                    class="tia-p-save"
+                    id="tia-p-save">
+                Save personalisation
+            </button>
+
+            <button type="button"
+                    class="tia-p-remove"
+                    id="tia-p-remove">
+                Remove
+            </button>
+        </div>
+    </div>
+</dialog>
+
+<script>
+(function () {
+    'use strict';
+
+    if (window.__tiaPersonalisationLoaded) return;
+    window.__tiaPersonalisationLoaded = true;
+
+    const MAX_CHARS = 200;
+
+    /* AWS LAMBDA */
+    const AWS_ENDPOINT =
+        'https://h4helkp2ts274rh4rouvbsotau0dftik.lambda-url.eu-central-1.on.aws/';
+
+    /* LANGUAGE */
+    const translations = {
+        en: {
+            button: 'Personalise',
+            saved: 'Personalised ✓',
+            title: 'Personalise your gift',
+            intro: 'Make your candle even more special with a personal message.',
+            label: 'Your engraving text',
+            placeholder: 'For Mia, with love',
+            hint: 'Your message will be engraved on the gift box.',
+            note: 'Please check your spelling. We engrave exactly the text you provide.',
+            preview: 'Your message here',
+            save: 'Save personalisation',
+            saving: 'Sending...',
+            remove: 'Remove',
+            required: 'Please enter your personalisation text.',
+            contactLabel: 'Your email or phone number',
+            contactPlaceholder: 'Email address or phone number',
+            contactRequired: 'Please enter your email or phone number.',
+            success: 'We have received your engraving request. Adding the product to your cart...',
+            error: 'We could not save your personalisation. Please try again.',
+            close: 'Close'
+        },
+        nl: {
+            button: 'Personaliseren',
+            saved: 'Gepersonaliseerd ✓',
+            title: 'Personaliseer je cadeau',
+            intro: 'Maak je kaars extra bijzonder met een persoonlijke boodschap.',
+            label: 'Tekst voor de gravure',
+            placeholder: 'Voor Mia, met liefde',
+            hint: 'Je bericht wordt op de geschenkdoos gegraveerd.',
+            note: 'Controleer de spelling. We graveren precies de tekst die je opgeeft.',
+            preview: 'Jouw bericht',
+            save: 'Personalisatie opslaan',
+            saving: 'Verzenden...',
+            remove: 'Verwijderen',
+            required: 'Vul eerst je tekst in.',
+            contactLabel: 'Je e-mailadres of telefoonnummer',
+            contactPlaceholder: 'E-mailadres of telefoonnummer',
+            contactRequired: 'Vul je e-mailadres of telefoonnummer in.',
+            success: 'We hebben je graveerverzoek ontvangen. Het product wordt aan je winkelwagen toegevoegd...',
+            error: 'Opslaan is niet gelukt. Probeer het opnieuw.',
+            close: 'Sluiten'
+        },
+        pl: {
+            button: 'Personalizuj',
+            saved: 'Spersonalizowano ✓',
+            title: 'Spersonalizuj prezent',
+            intro: 'Nadaj swojej świecy wyjątkowy charakter.',
+            label: 'Tekst do grawerunku',
+            placeholder: 'Dla Mii, z miłością',
+            hint: 'Wiadomość zostanie wygrawerowana na pudełku.',
+            note: 'Sprawdź pisownię. Grawerujemy dokładnie podany tekst.',
+            preview: 'Twoja wiadomość',
+            save: 'Zapisz personalizację',
+            saving: 'Wysyłanie...',
+            remove: 'Usuń',
+            required: 'Najpierw wpisz tekst.',
+            contactLabel: 'Twój adres e-mail lub numer telefonu',
+            contactPlaceholder: 'Adres e-mail lub numer telefonu',
+            contactRequired: 'Wpisz adres e-mail lub numer telefonu.',
+            success: 'Otrzymaliśmy Twoją prośbę o grawerowanie. Dodajemy produkt do koszyka...',
+            error: 'Nie udało się zapisać personalizacji. Spróbuj ponownie.',
+            close: 'Zamknij'
+        },
+        uk: {
+            button: 'Персоналізувати',
+            saved: 'Персоналізовано ✓',
+            title: 'Персоналізуйте подарунок',
+            intro: 'Зробіть свою свічку особливою за допомогою персонального напису.',
+            label: 'Текст для гравіювання',
+            placeholder: 'Для Мії, з любов’ю',
+            hint: 'Напис буде вигравіювано на подарунковій коробці.',
+            note: 'Перевірте правопис. Ми гравіюємо саме вказаний вами текст.',
+            preview: 'Ваш напис',
+            save: 'Зберегти персоналізацію',
+            saving: 'Надсилання...',
+            remove: 'Видалити',
+            required: 'Спочатку введіть текст.',
+            contactLabel: 'Ваш email або номер телефону',
+            contactPlaceholder: 'Email або номер телефону',
+            contactRequired: 'Введіть email або номер телефону.',
+            success: 'Ми отримали ваш запит на гравіювання. Додаємо товар до кошика...',
+            error: 'Не вдалося зберегти персоналізацію. Спробуйте ще раз.',
+            close: 'Закрити'
+        }
+    };
+
+    const langCode = (document.documentElement.lang || 'en')
+        .toLowerCase()
+        .split('-')[0];
+
+    const L = translations[langCode] || translations.en;
+
+    /* ELEMENTS */
+    const $ = id => document.getElementById(id);
+
+    const dialog = $('tia-personalise-dialog');
+    const textarea = $('tia-p-text');
+    const preview = $('tia-p-preview-text');
+    const count = $('tia-p-count');
+    const contactInput = $('tia-p-contact');
+    const saveButton = $('tia-p-save');
+    const statusBox = $('tia-p-status');
+
+    if (!dialog || !textarea || !preview || !contactInput) return;
+
+    $('tia-p-title').textContent = L.title;
+    $('tia-p-intro').textContent = L.intro;
+    $('tia-p-hint').textContent = L.hint;
+    $('tia-p-note').textContent = L.note;
+    $('tia-p-save').textContent = L.save;
+    $('tia-p-remove').textContent = L.remove;
+    $('tia-p-label').textContent = L.label;
+    $('tia-p-contact-label').textContent = L.contactLabel;
+
+    textarea.placeholder = L.placeholder;
+    textarea.maxLength = MAX_CHARS;
+    contactInput.placeholder = L.contactPlaceholder;
+    $('tia-p-close').setAttribute('aria-label', L.close);
+
+    let activeProduct = null;
+    let activeButton = null;
+    let activeInput = null;
+    let isSending = false;
+
+    /* PRODUCT IDENTIFICATION */
+    function getProductId(counter) {
+        return counter.dataset.id ||
+            (counter.id || '').replace('j-buy-button-counter-', '') ||
+            'unknown';
+    }
+
+    function getProductName() {
+        const heading = document.querySelector(
+            'h1.product__title, .product__title, h1'
+        );
+
+        return heading
+            ? heading.textContent.trim()
+            : document.title;
+    }
+
+    function getProductQuantity(counter) {
+        const quantityInput = counter.querySelector(
+            '.j-product-counter, input[type="number"]'
+        );
+
+        const quantity = quantityInput
+            ? parseInt(quantityInput.value, 10)
+            : 1;
+
+        return Number.isFinite(quantity) && quantity > 0
+            ? quantity
+            : 1;
+    }
+
+    function getLoginStatus() {
+        return !!document.querySelector(
+            'a[href*="logout"], a[href*="log-out"], .user-account, .customer-account, .is-authorized'
+        );
+    }
+
+    /* HIDDEN INPUT */
+    function getProductInput(counter) {
+        let input = counter.querySelector(
+            'input[name="tia_engraving"]'
+        );
+
+        if (!input) {
+            input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'tia_engraving';
+            input.className = 'tia-engraving-value';
+            counter.appendChild(input);
+        }
+
+        return input;
+    }
+
+    /* STATUS */
+    function showStatus(message, type) {
+        statusBox.textContent = message;
+        statusBox.className = 'tia-p-status is-' + type;
+    }
+
+    function clearStatus() {
+        statusBox.textContent = '';
+        statusBox.className = 'tia-p-status';
+    }
+
+    /* PREVIEW */
+    function updatePreview() {
+        const value = textarea.value;
+
+        preview.textContent = value.trim() ? value : L.preview;
+        preview.classList.toggle('is-empty', !value.trim());
+
+        count.textContent = value.length + ' / ' + MAX_CHARS;
+    }
+
+    textarea.addEventListener('input', function () {
+        updatePreview();
+        clearStatus();
+    });
+
+    contactInput.addEventListener('input', clearStatus);
+
+    /* BUTTON STATE */
+    function updateButton() {
+        if (!activeButton || !activeInput) return;
+
+        const saved = activeInput.value.trim();
+
+        activeButton.innerHTML = '';
+
+        const icon = document.createElement('span');
+        icon.textContent = saved ? '✓' : '✧';
+        icon.setAttribute('aria-hidden', 'true');
+
+        const label = document.createElement('span');
+        label.textContent = saved ? L.saved : L.button;
+
+        activeButton.append(icon, label);
+        activeButton.classList.toggle('is-saved', !!saved);
+    }
+
+    /* OPEN POPUP */
+    function openPopup(counter, button) {
+        activeProduct = counter;
+        activeButton = button;
+        activeInput = getProductInput(counter);
+
+        textarea.value = activeInput.value || '';
+        contactInput.value = counter.dataset.tiaContact || '';
+
+        updatePreview();
+        updateButton();
+        clearStatus();
+
+        if (typeof dialog.showModal === 'function') {
+            if (!dialog.open) dialog.showModal();
+        } else {
+            dialog.setAttribute('open', '');
+        }
+
+        setTimeout(() => textarea.focus(), 50);
+    }
+
+    /* CLOSE POPUP */
+    function closePopup() {
+        if (typeof dialog.close === 'function') {
+            dialog.close();
+        } else {
+            dialog.removeAttribute('open');
+        }
+    }
+
+    $('tia-p-close').addEventListener('click', closePopup);
+
+    dialog.addEventListener('click', function (event) {
+        if (event.target === dialog) closePopup();
+    });
+
+    /* SEND PERSONALISATION TO AWS */
+    async function sendToAWS(payload) {
+        const response = await fetch(AWS_ENDPOINT, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'text/plain;charset=UTF-8'
+            },
+            body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+            throw new Error('AWS request failed: HTTP ' + response.status);
+        }
+
+        let result = {};
+        try {
+            result = await response.json();
+        } catch (e) {
+            // HTTP success is still checked above.
+        }
+
+        if (result && result.ok === false) {
+            throw new Error('AWS did not confirm the request');
+        }
+
+        return result;
+    }
+
+    /* ADD PRODUCT USING CARTUM'S NATIVE BUTTON */
+    function addProductToCart(order) {
+        const nativeAddButton = order
+            ? order.querySelector('.j-buy-button-add')
+            : null;
+
+        if (!nativeAddButton) {
+            throw new Error('Cartum Add to cart button was not found');
+        }
+
+        nativeAddButton.click();
+    }
+
+    /* SAVE + SEND + ADD TO CART */
+    saveButton.addEventListener('click', async function () {
+        if (isSending) return;
+
+        const value = textarea.value.trim();
+        const contact = contactInput.value.trim();
+
+        if (!value) {
+            showStatus(L.required, 'error');
+            textarea.focus();
+            return;
+        }
+
+        if (!contact) {
+            showStatus(L.contactRequired, 'error');
+            contactInput.focus();
+            return;
+        }
+
+        if (!activeProduct || !activeInput) return;
+
+        const order = activeProduct.closest('.product__section--order');
+        const nativeAddButton = order
+            ? order.querySelector('.j-buy-button-add')
+            : null;
+
+        if (!nativeAddButton) {
+            showStatus(L.error, 'error');
+            return;
+        }
+
+        isSending = true;
+        saveButton.disabled = true;
+        saveButton.textContent = L.saving;
+        clearStatus();
+
+        const productId = getProductId(activeProduct);
+        const productName = getProductName();
+        const productUrl = window.location.href;
+        const quantity = getProductQuantity(activeProduct);
+
+        const payload = {
+            engraving: value,
+            placement: 'Gift box wooden lid',
+            contact: contact,
+
+            productId: productId,
+            productName: productName,
+            quantity: quantity,
+
+            // Source is the exact product page URL.
+            source: productUrl,
+            productUrl: productUrl,
+
+            language: langCode,
+            isLoggedIn: getLoginStatus(),
+
+            createdAt: new Date().toISOString()
+        };
+
+        try {
+            // First send the engraving request to AWS.
+            const awsResult = await sendToAWS(payload);
+
+            // Save locally after AWS confirms success.
+            activeInput.value = value;
+            activeProduct.dataset.tiaEngraving = value;
+            activeProduct.dataset.tiaContact = contact;
+
+            nativeAddButton.dataset.tiaEngraving = value;
+
+            updateButton();
+
+            // Then use Cartum's original Add to cart functionality.
+            addProductToCart(order);
+
+            showStatus(L.success, 'success');
+
+            // Keep the confirmation visible briefly before closing.
+            setTimeout(closePopup, 1800);
+
+        } catch (error) {
+            console.error('[TIA Personalisation] Error:', error);
+            showStatus(L.error, 'error');
+
+        } finally {
+            isSending = false;
+            saveButton.disabled = false;
+            saveButton.textContent = L.save;
+        }
+    });
+
+    /* REMOVE */
+    $('tia-p-remove').addEventListener('click', function () {
+        if (isSending) return;
+
+        textarea.value = '';
+
+        if (activeInput) {
+            activeInput.value = '';
+            delete activeProduct.dataset.tiaEngraving;
+            delete activeProduct.dataset.tiaContact;
+        }
+
+        const buyButton = activeProduct?.closest(
+            '.product__section--order'
+        )?.querySelector('.j-buy-button-add');
+
+        if (buyButton) {
+            delete buyButton.dataset.tiaEngraving;
+        }
+
+        contactInput.value = '';
+
+        updatePreview();
+        updateButton();
+        clearStatus();
+        closePopup();
+    });
+
+    /* CARTUM BUTTON INJECTION */
+    function initialiseProduct() {
+        const orders = document.querySelectorAll(
+            '.product__section--order'
+        );
+
+        orders.forEach(order => {
+            const addButton = order.querySelector(
+                '.product-order__block--buy .j-buy-button-add'
+            );
+
+            const counter = order.querySelector(
+                '.j-buy-button-counter'
+            );
+
+            if (!addButton || !counter) return;
+            if (order.querySelector('.tia-personalise-btn')) return;
+
+            const button = document.createElement('button');
+
+            button.type = 'button';
+            button.className = 'tia-personalise-btn';
+            button.setAttribute('aria-label', L.button);
+
+            button.innerHTML =
+                '<span aria-hidden="true">✧</span>' +
+                '<span>' + L.button + '</span>';
+
+            const input = getProductInput(counter);
+
+            button.addEventListener('click', function () {
+                openPopup(counter, button);
+            });
+
+            addButton.insertAdjacentElement('afterend', button);
+
+            activeProduct = counter;
+            activeButton = button;
+            activeInput = input;
+
+            updateButton();
+        });
+    }
+
+    /* SUPPORT DYNAMIC CARTUM CONTENT */
+    function start() {
+        initialiseProduct();
+
+        const observer = new MutationObserver(function () {
+            initialiseProduct();
+        });
+
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', start);
+    } else {
+        start();
+    }
+
+})();
+</script>
+
+<!-- END TIA CANDLES PERSONALISATION -->
