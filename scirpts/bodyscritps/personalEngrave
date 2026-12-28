@@ -2,7 +2,9 @@
      TIA CANDLES — PRODUCT PERSONALISATION + AWS LAMBDA
      Horoshop / Cartum
      Paste immediately after opening <body> tag.
-     v6: placement choice — wooden lid or gift box (TIMELESS
+     v6.1: compact popup that fits laptop and phone screens
+         without scrolling (Save always visible, sticky actions);
+         placement choice — wooden lid or gift box (TIMELESS
          candles have no lid, so the box is forced for them);
          renders the exact engraving preview image for the
          chosen target (base64 JPEG), attaches it via
@@ -67,7 +69,7 @@
 /* POPUP */
 .tia-personalise-dialog {
     width: calc(100% - 24px);
-    max-width: 470px;
+    max-width: 440px;
     max-height: calc(100vh - 24px);
     max-height: calc(100dvh - 24px);
     margin: auto;
@@ -77,8 +79,8 @@
     background: #fff;
     color: #292521;
     font-family: inherit;
-    font-size: 15px;
-    line-height: 1.6;
+    font-size: 14px;
+    line-height: 1.45;
     text-align: left;
     box-shadow: 0 25px 80px rgba(0,0,0,.25);
     overflow: auto;
@@ -106,17 +108,17 @@
 
 .tia-p-inner {
     position: relative;
-    padding: 30px 26px 26px;
+    padding: 20px 22px 0;
 }
 
 .tia-p-close {
     position: absolute;
-    top: 12px;
-    right: 12px;
+    top: 8px;
+    right: 8px;
     display: grid;
     place-items: center;
-    width: 38px;
-    height: 38px;
+    width: 34px;
+    height: 34px;
     margin: 0;
     padding: 0;
     border: 0;
@@ -136,30 +138,41 @@
 }
 
 .tia-p-title {
-    margin: 0 42px 8px 0;
+    margin: 0 38px 3px 0;
     padding: 0;
     color: #292521;
     font-family: "Cormorant Garamond", Georgia, serif;
-    font-size: 32px;
+    font-size: 27px;
     font-weight: 500;
     line-height: 1.15;
     text-transform: none;
 }
 
 .tia-p-intro {
-    margin: 0 0 20px;
+    margin: 0 0 12px;
     padding: 0;
     color: #716b63;
-    font-size: 14px;
+    font-size: 13px;
 }
 
 /* PLACEMENT CHOOSER */
 .tia-p-placement {
-    margin: 0 0 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 5px;
+    margin: 0 0 12px;
+}
+
+.tia-p-placement .tia-p-label {
+    flex: none;
+    margin: 0;
 }
 
 .tia-p-placement-options {
     display: flex;
+    flex: 1;
     gap: 4px;
     padding: 4px;
     border: 1px solid #d9d2c7;
@@ -169,8 +182,8 @@
 
 .tia-p-target-btn {
     flex: 1;
-    min-height: 40px;
-    padding: 9px 12px;
+    min-height: 38px;
+    padding: 8px 10px;
     border: 0;
     border-radius: 30px;
     background: transparent;
@@ -194,7 +207,8 @@
 }
 
 .tia-p-no-lid-note {
-    margin: 9px 4px 0;
+    flex: 1 0 100%;
+    margin: 2px 4px 0;
     padding: 0;
     color: #827a70;
     font-size: 12px;
@@ -207,10 +221,9 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 14px;
-    min-height: 230px;
-    margin: 0 0 21px;
-    padding: 20px 20px 16px;
+    gap: 7px;
+    margin: 0 0 12px;
+    padding: 12px 12px 9px;
     border-radius: 12px;
     background: #e9e3d9;
 }
@@ -221,8 +234,8 @@
     --tia-scale: 1;
 
     position: relative;
-    width: 190px;
-    height: 190px;
+    width: 160px;
+    height: 160px;
     flex: none;
     overflow: hidden;
     border-radius: 50%;
@@ -254,7 +267,7 @@
     transform: translate(-50%, -50%);
     color: #594832;
     font-family: "Cormorant Garamond", Georgia, serif;
-    font-size: 30px;
+    font-size: var(--tia-logo-size, 25px);
     font-weight: 600;
     letter-spacing: 3px;
     line-height: 1;
@@ -285,8 +298,8 @@
 
 /* Same element reused as the gift box: rectangular, kraft board */
 .tia-p-lid.is-box {
-    width: 250px;
-    height: 180px;
+    width: 224px;
+    height: 150px;
     border-radius: 10px;
     border-color: #c9b18c;
     background:
@@ -313,7 +326,7 @@
 .tia-p-lid.is-box::before {
     content: "";
     position: absolute;
-    top: 26px;
+    top: 22px;
     right: 0;
     left: 0;
     height: 1px;
@@ -323,7 +336,7 @@
 }
 
 .tia-p-lid.is-box .tia-p-preview-text {
-    max-width: 196px;
+    max-width: 176px;
 }
 
 .tia-p-preview-text {
@@ -331,7 +344,7 @@
     top: 50%;
     left: 50%;
     width: max-content;
-    max-width: 118px;
+    max-width: 100px;
     padding: 3px 6px;
     border-radius: 4px;
     transform: translate(
@@ -340,7 +353,7 @@
     );
     color: #594832;
     font-family: "Cormorant Garamond", Georgia, serif;
-    font-size: calc(17px * var(--tia-scale));
+    font-size: calc(var(--tia-font-size, 14px) * var(--tia-scale));
     font-weight: 500;
     line-height: 1.2;
     text-align: center;
@@ -370,7 +383,7 @@
 
 .tia-p-preview-text.is-empty {
     opacity: .45;
-    font-size: 13px;
+    font-size: 12px;
 }
 
 .tia-p-drag-hint {
@@ -394,7 +407,7 @@
 /* INPUTS */
 .tia-p-label {
     display: block;
-    margin: 0 0 7px;
+    margin: 0 0 4px;
     padding: 0;
     color: #292521;
     font-size: 13px;
@@ -406,24 +419,24 @@
     display: block;
     width: 100%;
     margin: 0;
-    padding: 12px 14px;
+    padding: 9px 12px;
     border: 1px solid #d9d2c7;
     border-radius: 10px;
     background: #fff;
     color: #292521;
     font-family: inherit;
     font-size: 16px;
-    line-height: 1.5;
+    line-height: 1.4;
     box-shadow: none;
 }
 
 .tia-p-textarea {
-    min-height: 92px;
+    height: 62px;
     resize: vertical;
 }
 
 .tia-p-contact {
-    min-height: 46px;
+    min-height: 42px;
 }
 
 .tia-p-textarea:focus,
@@ -434,14 +447,14 @@
 }
 
 .tia-p-contact-wrap {
-    margin-top: 19px;
+    margin-top: 10px;
 }
 
 .tia-p-meta {
     display: flex;
     justify-content: space-between;
     gap: 12px;
-    margin-top: 7px;
+    margin-top: 4px;
     color: #827a70;
     font-size: 12px;
 }
@@ -461,7 +474,7 @@
     display: flex;
     align-items: center;
     gap: 14px;
-    margin-top: 18px;
+    margin-top: 9px;
 }
 
 .tia-p-size .tia-p-label {
@@ -490,7 +503,7 @@
 }
 
 .tia-p-note {
-    margin: 16px 0 0;
+    margin: 9px 0 0;
     padding: 0;
     color: #827a70;
     font-size: 12px;
@@ -498,7 +511,7 @@
 
 .tia-p-status {
     display: none;
-    margin: 13px 0 0;
+    margin: 9px 0 0;
     padding: 10px 12px;
     border-radius: 8px;
     font-size: 13px;
@@ -518,15 +531,20 @@
 }
 
 .tia-p-actions {
+    position: sticky;
+    bottom: 0;
     display: flex;
     gap: 10px;
-    margin-top: 23px;
+    margin: 14px -22px 0;
+    padding: 10px 22px 16px;
+    background: #fff;
+    box-shadow: 0 -8px 16px rgba(255,255,255,.92);
 }
 
 .tia-p-save,
 .tia-p-remove {
-    min-height: 46px;
-    padding: 12px 18px;
+    min-height: 44px;
+    padding: 11px 18px;
     border-radius: 30px;
     font-family: inherit;
     font-size: 13px;
@@ -651,16 +669,109 @@
 }
 
 @media(max-width: 600px) {
+    .tia-personalise-dialog {
+        width: calc(100% - 16px);
+        max-height: calc(100vh - 16px);
+        max-height: calc(100dvh - 16px);
+        border-radius: 16px;
+    }
+
     .tia-p-inner {
-        padding: 27px 19px 21px;
+        padding: 16px 18px 0;
     }
 
     .tia-p-title {
-        font-size: 27px;
+        font-size: 24px;
+    }
+
+    .tia-p-intro {
+        margin-bottom: 10px;
+    }
+
+    .tia-p-target-btn {
+        padding: 7px 6px;
+        font-size: 12px;
+    }
+
+    .tia-p-lid {
+        width: 132px;
+        height: 132px;
+    }
+
+    .tia-p-lid.is-box {
+        width: 196px;
+        height: 124px;
+    }
+
+    .tia-p-lid.is-box::before {
+        top: 18px;
+    }
+
+    .tia-p-lid.is-box .tia-p-preview-text {
+        max-width: 154px;
+    }
+
+    .tia-p-preview-text {
+        max-width: 84px;
     }
 
     .tia-p-actions {
-        flex-direction: column;
+        margin-right: -18px;
+        margin-left: -18px;
+        padding: 10px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+/* Short screens (small phones, landscape): drop the intro/note
+   and shrink the preview so everything fits without scrolling. */
+@media(max-height: 700px) {
+    .tia-p-inner {
+        padding-top: 14px;
+    }
+
+    .tia-p-title {
+        font-size: 23px;
+    }
+
+    .tia-p-intro,
+    .tia-p-note {
+        display: none;
+    }
+
+    .tia-p-placement {
+        margin-bottom: 9px;
+    }
+
+    .tia-p-preview {
+        margin-bottom: 9px;
+        padding: 9px 10px 7px;
+    }
+
+    .tia-p-lid {
+        width: 118px;
+        height: 118px;
+    }
+
+    .tia-p-lid.is-box {
+        width: 184px;
+        height: 112px;
+    }
+
+    .tia-p-lid.is-box .tia-p-preview-text {
+        max-width: 144px;
+    }
+
+    .tia-p-preview-text {
+        max-width: 76px;
+    }
+
+    .tia-p-textarea {
+        height: 54px;
+    }
+
+    .tia-p-actions {
+        margin-top: 10px;
+        padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     }
 }
 
@@ -755,7 +866,7 @@
             id="tia-p-text"
             class="tia-p-textarea"
             maxlength="120"
-            rows="3"
+            rows="2"
             placeholder="For Mia, with love"></textarea>
 
         <div class="tia-p-meta">
@@ -827,12 +938,17 @@
     window.__tiaPersonalisationLoaded = true;
 
     const MAX_CHARS = 120;
-    const LID_SIZE = 190;
-    const LID_RADIUS = 86;
-    const BOX_WIDTH = 250;
-    const BOX_HEIGHT = 180;
+    /* Fallback surface sizes (desktop CSS); the real size is read
+       from the element, since it shrinks on small/short screens. */
+    const LID_SIZE = 160;
+    const BOX_WIDTH = 224;
+    const BOX_HEIGHT = 150;
     const BOX_PADDING = 10;
-    const LOGO_CLEARANCE = 25;
+    /* Reference sizes the 17px preview font / 30px logo were tuned
+       for; font and logo scale with the actual surface so the
+       engraving proportions stay the same on every screen. */
+    const LID_REFERENCE = 190;
+    const BOX_REFERENCE = 250;
     const SNAP_DISTANCE = 3;
     const PREVIEW_EXPORT_SIZE = 600;
 
@@ -1114,11 +1230,23 @@
     }
 
     function surfaceWidth() {
-        return selectedTarget === 'box' ? BOX_WIDTH : LID_SIZE;
+        return lid.offsetWidth ||
+            (selectedTarget === 'box' ? BOX_WIDTH : LID_SIZE);
     }
 
     function surfaceHeight() {
-        return selectedTarget === 'box' ? BOX_HEIGHT : LID_SIZE;
+        return lid.offsetHeight ||
+            (selectedTarget === 'box' ? BOX_HEIGHT : LID_SIZE);
+    }
+
+    function surfaceReference() {
+        return selectedTarget === 'box' ? BOX_REFERENCE : LID_REFERENCE;
+    }
+
+    /* Preview font size in px for the current surface (17px at the
+       reference size), so text keeps its relative size. */
+    function previewFontSize() {
+        return 17 * surfaceWidth() / surfaceReference();
     }
 
     function setTarget(target) {
@@ -1207,10 +1335,11 @@
 
         const fits = selectedTarget === 'box'
             ? (px, py) =>
-                Math.abs(px) + halfW <= BOX_WIDTH / 2 - BOX_PADDING &&
-                Math.abs(py) + halfH <= BOX_HEIGHT / 2 - BOX_PADDING
+                Math.abs(px) + halfW <= surfaceWidth() / 2 - BOX_PADDING &&
+                Math.abs(py) + halfH <= surfaceHeight() / 2 - BOX_PADDING
             : (px, py) =>
-                Math.hypot(Math.abs(px) + halfW, Math.abs(py) + halfH) <= LID_RADIUS;
+                Math.hypot(Math.abs(px) + halfW, Math.abs(py) + halfH) <=
+                    surfaceWidth() / 2 - 9;
 
         if (fits(x, y)) return { x: x, y: y };
 
@@ -1232,22 +1361,29 @@
         if (!width || !height) return true;
 
         if (selectedTarget === 'box') {
-            return width <= BOX_WIDTH - BOX_PADDING * 2 &&
-                height <= BOX_HEIGHT - BOX_PADDING * 2;
+            return width <= surfaceWidth() - BOX_PADDING * 2 &&
+                height <= surfaceHeight() - BOX_PADDING * 2;
         }
 
-        return Math.hypot(width / 2, height / 2) <= LID_RADIUS;
+        return Math.hypot(width / 2, height / 2) <= surfaceWidth() / 2 - 9;
     }
 
     function applyPlacement(isDragging) {
         lid.style.setProperty('--tia-scale', getScale());
+        lid.style.setProperty(
+            '--tia-font-size', previewFontSize() + 'px'
+        );
+        lid.style.setProperty(
+            '--tia-logo-size',
+            (30 * surfaceWidth() / surfaceReference()) + 'px'
+        );
 
         const halfHeight = preview.offsetHeight / 2;
 
         const wantedX = placement.manual ? placement.x : 0;
         const wantedY = placement.manual
             ? placement.y
-            : LOGO_CLEARANCE + halfHeight;
+            : 25 * surfaceHeight() / LID_REFERENCE + halfHeight;
 
         const result = clampPosition(wantedX, wantedY);
 
@@ -1631,10 +1767,10 @@
     }
 
     function renderBoxPreviewBase64(linesToDraw, scalePercent) {
-        const ratio = 3;
+        const ratio = 810 / surfaceWidth();
         const margin = 30;
-        const boxWidth = BOX_WIDTH * ratio;
-        const boxHeight = BOX_HEIGHT * ratio;
+        const boxWidth = surfaceWidth() * ratio;
+        const boxHeight = surfaceHeight() * ratio;
 
         const canvas = document.createElement('canvas');
         canvas.width = boxWidth + margin * 2;
@@ -1652,7 +1788,7 @@
         const boxPath = () => {
             ctx.beginPath();
             if (typeof ctx.roundRect === 'function') {
-                ctx.roundRect(margin, margin, boxWidth, boxHeight, 10 * ratio);
+                ctx.roundRect(margin, margin, boxWidth, boxHeight, 10 * ratio / 3);
             } else {
                 ctx.rect(margin, margin, boxWidth, boxHeight);
             }
@@ -1682,8 +1818,8 @@
         ctx.strokeStyle = 'rgba(130, 98, 61, 0.35)';
         ctx.lineWidth = Math.max(1, ratio);
         ctx.beginPath();
-        ctx.moveTo(margin, margin + 26 * ratio);
-        ctx.lineTo(margin + boxWidth, margin + 26 * ratio);
+        ctx.moveTo(margin, margin + 22 * surfaceHeight() / BOX_HEIGHT * ratio);
+        ctx.lineTo(margin + boxWidth, margin + 22 * surfaceHeight() / BOX_HEIGHT * ratio);
         ctx.stroke();
 
         ctx.strokeStyle = '#c9b18c';
@@ -1694,11 +1830,11 @@
         ctx.fillStyle = '#594832';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.font = `600 ${Math.round(30 * ratio)}px "Cormorant Garamond", Georgia, serif`;
+        ctx.font = `600 ${Math.round(30 * surfaceWidth() / surfaceReference() * ratio)}px "Cormorant Garamond", Georgia, serif`;
         ctx.fillText('TIA', cx, cy);
 
         const scale = (Number(scalePercent) || 100) / 100;
-        const fontPx = 17 * scale * ratio;
+        const fontPx = previewFontSize() * scale * ratio;
         const lineHeight = fontPx * 1.2;
 
         const textX = cx + placement.x * ratio;
@@ -1754,7 +1890,7 @@
         const cx = size / 2;
         const cy = size / 2;
         const radius = size * 0.475;
-        const ratio = size / LID_SIZE;
+        const ratio = size / surfaceWidth();
 
         ctx.fillStyle = '#e9e3d9';
         ctx.fillRect(0, 0, size, size);
@@ -1792,11 +1928,11 @@
         ctx.fillStyle = '#594832';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.font = `600 ${Math.round(30 * ratio)}px "Cormorant Garamond", Georgia, serif`;
+        ctx.font = `600 ${Math.round(30 * surfaceWidth() / surfaceReference() * ratio)}px "Cormorant Garamond", Georgia, serif`;
         ctx.fillText('TIA', cx, cy);
 
         const scale = (Number(scalePercent) || 100) / 100;
-        const fontPx = 17 * scale * ratio;
+        const fontPx = previewFontSize() * scale * ratio;
         const lineHeight = fontPx * 1.2;
 
         const textX = cx + placement.x * ratio;
@@ -1919,7 +2055,7 @@
             textSize: Math.round(getScale() * 100),
             fontFamily: 'Cormorant Garamond',
             textAlign: 'center',
-            fontSizePercent: Math.round(17 * getScale() / surfaceWidth() * 10000) / 100,
+            fontSizePercent: Math.round(previewFontSize() * getScale() / surfaceWidth() * 10000) / 100,
             textBoxWidth: measure.width,
             textBoxHeight: measure.height,
             lines: measure.lines,
