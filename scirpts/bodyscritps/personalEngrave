@@ -2,8 +2,11 @@
      TIA CANDLES — PRODUCT PERSONALISATION + AWS LAMBDA
      Horoshop / Cartum
      Paste immediately after opening <body> tag.
-     v5: renders exact wooden-lid engraving preview image
-         (base64 JPEG) and attaches it via Lambda + SESv2.
+     v6: placement choice — wooden lid or gift box (TIMELESS
+         candles have no lid, so the box is forced for them);
+         renders the exact engraving preview image for the
+         chosen target (base64 JPEG), attaches it via
+         Lambda + SESv2, and supports mobile buy blocks.
 ===================================================== -->
 
 <style>
@@ -150,7 +153,55 @@
     font-size: 14px;
 }
 
-/* ROUND WOODEN LID PREVIEW */
+/* PLACEMENT CHOOSER */
+.tia-p-placement {
+    margin: 0 0 16px;
+}
+
+.tia-p-placement-options {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid #d9d2c7;
+    border-radius: 30px;
+    background: #f6f2ec;
+}
+
+.tia-p-target-btn {
+    flex: 1;
+    min-height: 40px;
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 30px;
+    background: transparent;
+    color: #655e55;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.tia-p-target-btn.is-active {
+    background: #292521;
+    color: #fff;
+}
+
+.tia-p-target-btn:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.tia-p-no-lid-note {
+    margin: 9px 4px 0;
+    padding: 0;
+    color: #827a70;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+/* ROUND WOODEN LID / RECTANGULAR GIFT BOX PREVIEW */
 .tia-p-preview {
     display: flex;
     flex-direction: column;
@@ -230,6 +281,49 @@
 
 .tia-p-lid.is-snapped .tia-p-guide {
     opacity: 1;
+}
+
+/* Same element reused as the gift box: rectangular, kraft board */
+.tia-p-lid.is-box {
+    width: 250px;
+    height: 180px;
+    border-radius: 10px;
+    border-color: #c9b18c;
+    background:
+        repeating-linear-gradient(
+            8deg,
+            rgba(116, 83, 48, .03) 0px,
+            rgba(116, 83, 48, .03) 1px,
+            transparent 2px,
+            transparent 7px
+        ),
+        linear-gradient(
+            160deg,
+            #f4ead8 0%,
+            #e7d7bd 60%,
+            #dbc39e 100%
+        );
+    box-shadow:
+        inset 0 0 0 5px rgba(255,255,255,.14),
+        inset 0 0 0 6px rgba(130,98,61,.12),
+        0 8px 18px rgba(60,45,25,.16);
+}
+
+/* Box lid seam */
+.tia-p-lid.is-box::before {
+    content: "";
+    position: absolute;
+    top: 26px;
+    right: 0;
+    left: 0;
+    height: 1px;
+    background: rgba(130,98,61,.35);
+    box-shadow: 0 1px 0 rgba(255,255,255,.35);
+    pointer-events: none;
+}
+
+.tia-p-lid.is-box .tia-p-preview-text {
+    max-width: 196px;
 }
 
 .tia-p-preview-text {
@@ -531,15 +625,32 @@
     font-size: 13px;
 }
 
-@media(max-width: 600px) {
+@media(max-width: 768px) {
     .product-order__block--buy {
-        flex-wrap: wrap;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
     }
 
-    .tia-personalise-btn {
-        margin: 0 !important;
+    .product-card__purchase {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        gap: 10px !important;
+        max-width: 100% !important;
     }
 
+    .product-card__purchase .tia-personalise-btn,
+    .tia-personalise-btn--mobile {
+        flex: 1 0 100% !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: 8px 0 0 !important;
+    }
+}
+
+@media(max-width: 600px) {
     .tia-p-inner {
         padding: 27px 19px 21px;
     }
@@ -596,6 +707,27 @@
         <p class="tia-p-intro" id="tia-p-intro">
             Make your candle even more special with a personal message.
         </p>
+
+        <div class="tia-p-placement">
+            <span class="tia-p-label" id="tia-p-placement-label">
+                Engrave on
+            </span>
+
+            <div class="tia-p-placement-options" role="group" aria-labelledby="tia-p-placement-label">
+                <button type="button"
+                        class="tia-p-target-btn is-active"
+                        id="tia-p-target-lid"
+                        aria-pressed="true">Wooden lid</button>
+                <button type="button"
+                        class="tia-p-target-btn"
+                        id="tia-p-target-box"
+                        aria-pressed="false">Gift box</button>
+            </div>
+
+            <p class="tia-p-no-lid-note" id="tia-p-no-lid-note" hidden>
+                This candle has no lid — engraving is on the gift box.
+            </p>
+        </div>
 
         <div class="tia-p-preview">
             <div class="tia-p-lid" id="tia-p-lid">
@@ -697,6 +829,9 @@
     const MAX_CHARS = 120;
     const LID_SIZE = 190;
     const LID_RADIUS = 86;
+    const BOX_WIDTH = 250;
+    const BOX_HEIGHT = 180;
+    const BOX_PADDING = 10;
     const LOGO_CLEARANCE = 25;
     const SNAP_DISTANCE = 3;
     const PREVIEW_EXPORT_SIZE = 600;
@@ -712,16 +847,23 @@
             intro: 'Make your candle even more special with a personal message.',
             label: 'Your engraving text',
             placeholder: 'For Mia, with love',
-            hint: 'Your message will be engraved on the gift box.',
+            placementLabel: 'Engrave on',
+            lidOption: 'Wooden lid',
+            boxOption: 'Gift box',
+            noLidNote: 'This candle has no lid — engraving is on the gift box.',
+            hintLid: 'Your message will be engraved on the wooden lid.',
+            hintBox: 'Your message will be engraved on the gift box.',
             note: 'Please check your spelling. We engrave exactly the text you provide.',
             preview: 'Your message here',
-            dragHint: 'Drag the text on the lid to move it.',
+            dragHintLid: 'Drag the text on the lid to move it.',
+            dragHintBox: 'Drag the text on the box to move it.',
             sizeLabel: 'Size',
             save: 'Save personalisation',
             saving: 'Sending...',
             remove: 'Remove',
             required: 'Please enter your personalisation text.',
-            tooLong: 'This text does not fit on the lid. Please shorten it or make it smaller.',
+            tooLongLid: 'This text does not fit on the lid. Please shorten it or make it smaller.',
+            tooLongBox: 'This text does not fit on the box. Please shorten it or make it smaller.',
             contactLabel: 'Your email or phone number',
             contactPlaceholder: 'Email address or phone number',
             contactRequired: 'Please enter your email or phone number.',
@@ -738,16 +880,23 @@
             intro: 'Maak je kaars extra bijzonder met een persoonlijke boodschap.',
             label: 'Tekst voor de gravure',
             placeholder: 'Voor Mia, met liefde',
-            hint: 'Je bericht wordt op de geschenkdoos gegraveerd.',
+            placementLabel: 'Graveren op',
+            lidOption: 'Houten deksel',
+            boxOption: 'Geschenkdoos',
+            noLidNote: 'Deze kaars heeft geen deksel — de gravure komt op de geschenkdoos.',
+            hintLid: 'Je bericht wordt op het houten deksel gegraveerd.',
+            hintBox: 'Je bericht wordt op de geschenkdoos gegraveerd.',
             note: 'Controleer de spelling. We graveren precies de tekst die je opgeeft.',
             preview: 'Jouw bericht',
-            dragHint: 'Sleep de tekst over het deksel om hem te verplaatsen.',
+            dragHintLid: 'Sleep de tekst over het deksel om hem te verplaatsen.',
+            dragHintBox: 'Sleep de tekst over de geschenkdoos om hem te verplaatsen.',
             sizeLabel: 'Grootte',
             save: 'Personalisatie opslaan',
             saving: 'Verzenden...',
             remove: 'Verwijderen',
             required: 'Vul eerst je tekst in.',
-            tooLong: 'Deze tekst past niet op het deksel. Maak hem korter of kleiner.',
+            tooLongLid: 'Deze tekst past niet op het deksel. Maak hem korter of kleiner.',
+            tooLongBox: 'Deze tekst past niet op de geschenkdoos. Maak hem korter of kleiner.',
             contactLabel: 'Je e-mailadres of telefoonnummer',
             contactPlaceholder: 'E-mailadres of telefoonnummer',
             contactRequired: 'Vul je e-mailadres of telefoonnummer in.',
@@ -764,16 +913,23 @@
             intro: 'Nadaj swojej świecy wyjątkowy charakter.',
             label: 'Tekst do grawerunku',
             placeholder: 'Dla Mii, z miłością',
-            hint: 'Wiadomość zostanie wygrawerowana na pudełku.',
+            placementLabel: 'Grawerunek na',
+            lidOption: 'Drewniane wieczko',
+            boxOption: 'Pudełko prezentowe',
+            noLidNote: 'Ta świeca nie ma wieczka — grawerunek znajdzie się na pudełku.',
+            hintLid: 'Wiadomość zostanie wygrawerowana na drewnianym wieczku.',
+            hintBox: 'Wiadomość zostanie wygrawerowana na pudełku.',
             note: 'Sprawdź pisownię. Grawerujemy dokładnie podany tekst.',
             preview: 'Twoja wiadomość',
-            dragHint: 'Przeciągnij tekst na wieczku, aby go przesunąć.',
+            dragHintLid: 'Przeciągnij tekst na wieczku, aby go przesunąć.',
+            dragHintBox: 'Przeciągnij tekst na pudełku, aby go przesunąć.',
             sizeLabel: 'Rozmiar',
             save: 'Zapisz personalizację',
             saving: 'Wysyłanie...',
             remove: 'Usuń',
             required: 'Najpierw wpisz tekst.',
-            tooLong: 'Ten tekst nie mieści się na wieczku. Skróć go lub zmniejsz.',
+            tooLongLid: 'Ten tekst nie mieści się na wieczku. Skróć go lub zmniejsz.',
+            tooLongBox: 'Ten tekst nie mieści się na pudełku. Skróć go lub zmniejsz.',
             contactLabel: 'Twój adres e-mail lub numer telefonu',
             contactPlaceholder: 'Adres e-mail lub numer telefonu',
             contactRequired: 'Wpisz adres e-mail lub numer telefonu.',
@@ -790,16 +946,23 @@
             intro: 'Зробіть свою свічку особливою за допомогою персонального напису.',
             label: 'Текст для гравіювання',
             placeholder: 'Для Мії, з любов’ю',
-            hint: 'Напис буде вигравіювано на подарунковій коробці.',
+            placementLabel: 'Гравіювання на',
+            lidOption: 'Дерев’яна кришка',
+            boxOption: 'Подарункова коробка',
+            noLidNote: 'Ця свічка без кришки — гравіювання буде на подарунковій коробці.',
+            hintLid: 'Напис буде вигравіювано на дерев’яній кришці.',
+            hintBox: 'Напис буде вигравіювано на подарунковій коробці.',
             note: 'Перевірте правопис. Ми гравіюємо саме вказаний вами текст.',
             preview: 'Ваш напис',
-            dragHint: 'Перетягніть текст на кришці, щоб перемістити його.',
+            dragHintLid: 'Перетягніть текст на кришці, щоб перемістити його.',
+            dragHintBox: 'Перетягніть текст на коробці, щоб перемістити його.',
             sizeLabel: 'Розмір',
             save: 'Зберегти персоналізацію',
             saving: 'Надсилання...',
             remove: 'Видалити',
             required: 'Спочатку введіть текст.',
-            tooLong: 'Цей текст не вміщується на кришці. Скоротіть його або зменшіть.',
+            tooLongLid: 'Цей текст не вміщується на кришці. Скоротіть його або зменшіть.',
+            tooLongBox: 'Цей текст не вміщується на коробці. Скоротіть його або зменшіть.',
             contactLabel: 'Ваш email або номер телефону',
             contactPlaceholder: 'Email або номер телефону',
             contactRequired: 'Введіть email або номер телефону.',
@@ -832,19 +995,24 @@
     const sizeInput = $('tia-p-size');
     const sizeValue = $('tia-p-size-value');
     const toast = $('tia-p-toast');
+    const lidTargetButton = $('tia-p-target-lid');
+    const boxTargetButton = $('tia-p-target-box');
+    const noLidNote = $('tia-p-no-lid-note');
 
     if (!dialog || !textarea || !preview || !contactInput) return;
 
     $('tia-p-title').textContent = L.title;
     $('tia-p-intro').textContent = L.intro;
-    $('tia-p-hint').textContent = L.hint;
     $('tia-p-note').textContent = L.note;
     $('tia-p-save').textContent = L.save;
     $('tia-p-remove').textContent = L.remove;
     $('tia-p-label').textContent = L.label;
     $('tia-p-contact-label').textContent = L.contactLabel;
     $('tia-p-size-label').textContent = L.sizeLabel;
-    $('tia-p-drag-hint-text').textContent = L.dragHint;
+    $('tia-p-placement-label').textContent = L.placementLabel;
+    lidTargetButton.textContent = L.lidOption;
+    boxTargetButton.textContent = L.boxOption;
+    noLidNote.textContent = L.noLidNote;
     $('tia-p-toast-title').textContent = L.toastTitle;
     $('tia-p-toast-text').textContent = L.toastText;
 
@@ -857,8 +1025,175 @@
     let activeButton = null;
     let activeInput = null;
     let isSending = false;
+    let isSyncingButtons = false;
 
     const placement = { manual: false, x: 0, y: 0 };
+
+    /* Engraving target: 'lid' (round wooden lid) or 'box' (gift box).
+       TIMELESS candles have a sphere top and no lid, so for them the
+       box is forced and the lid option is disabled. */
+    let selectedTarget = 'lid';
+    let timelessProduct = false;
+
+    const TIMELESS_PRODUCT_NAMES = [
+        'fresh cotton',
+        'wild lavender',
+        'sugared lemon',
+        'velvet vanilla',
+        'mystic santal',
+        'warm santal'
+    ];
+
+    function isTimelessProduct() {
+        /* 1. Primary signal, verified on the live product page:
+              <meta property="product:category" content="TIMELESS"> */
+        const categoryMeta = document.querySelector(
+            'meta[property="product:category"]'
+        );
+
+        if (categoryMeta) {
+            const category = categoryMeta.getAttribute('content') || '';
+            if (/timeless/i.test(category)) return true;
+        }
+
+        /* 2. Breadcrumb category link, verified live markup:
+              <a class="breadcrumbs__link" href=".../home-page/"
+                 aria-label="TIMELESS"><span>TIMELESS</span></a>
+              The href does not contain the category name, so match
+              the link text / aria-label. Only breadcrumb links count —
+              the site nav and footer link to TIMELESS from every page,
+              so a plain a[href*=timeless] search would match all
+              products. */
+        const categoryLinks = document.querySelectorAll(
+            'a.breadcrumbs__link, ' +
+            '.breadcrumb a, .breadcrumbs a, [class*="breadcrumb"] a, ' +
+            'nav[aria-label*="breadcrumb" i] a, ' +
+            '.product__category a, [class*="product-category"] a'
+        );
+
+        for (const link of categoryLinks) {
+            const href = link.getAttribute('href') || '';
+            const label = link.getAttribute('aria-label') || '';
+            if (
+                /timeless/i.test(href) ||
+                /timeless/i.test(label) ||
+                /timeless/i.test(link.textContent)
+            ) {
+                return true;
+            }
+        }
+
+        /* 3. SKU, verified live: <meta itemprop="sku" content="timeless01"> */
+        const skuMetas = document.querySelectorAll('meta[itemprop="sku"]');
+
+        for (const meta of skuMetas) {
+            const sku = meta.getAttribute('content') || '';
+            if (/^timeless/i.test(sku.trim())) return true;
+        }
+
+        /* 4. URL slug, e.g. /timeless/ or a timeless product alias */
+        if (/timeless/i.test(window.location.pathname)) return true;
+
+        /* 5. Structured data category, when Horoshop provides it */
+        const jsonLd = document.querySelectorAll(
+            'script[type="application/ld+json"]'
+        );
+
+        for (const script of jsonLd) {
+            if (/"category"\s*:\s*"[^"]*timeless/i.test(script.textContent)) {
+                return true;
+            }
+        }
+
+        /* 6. Known TIMELESS product names in the page title */
+        const productName = getProductName().toLowerCase();
+
+        return TIMELESS_PRODUCT_NAMES.some(
+            name => productName.includes(name)
+        );
+    }
+
+    function surfaceWidth() {
+        return selectedTarget === 'box' ? BOX_WIDTH : LID_SIZE;
+    }
+
+    function surfaceHeight() {
+        return selectedTarget === 'box' ? BOX_HEIGHT : LID_SIZE;
+    }
+
+    function setTarget(target) {
+        selectedTarget = timelessProduct
+            ? 'box'
+            : (target === 'box' ? 'box' : 'lid');
+
+        const isBox = selectedTarget === 'box';
+
+        lid.classList.toggle('is-box', isBox);
+
+        lidTargetButton.classList.toggle('is-active', !isBox);
+        boxTargetButton.classList.toggle('is-active', isBox);
+        lidTargetButton.setAttribute('aria-pressed', String(!isBox));
+        boxTargetButton.setAttribute('aria-pressed', String(isBox));
+        lidTargetButton.disabled = timelessProduct;
+        noLidNote.hidden = !timelessProduct;
+
+        $('tia-p-hint').textContent = isBox ? L.hintBox : L.hintLid;
+        $('tia-p-drag-hint-text').textContent =
+            isBox ? L.dragHintBox : L.dragHintLid;
+    }
+
+    [lidTargetButton, boxTargetButton].forEach(button => {
+        button.addEventListener('click', function () {
+            const target = button === boxTargetButton ? 'box' : 'lid';
+            if (target === selectedTarget) return;
+
+            setTarget(target);
+
+            /* Coordinates belong to the previous surface — start from
+               the default position on the new one. */
+            placement.manual = false;
+            placement.x = 0;
+            placement.y = 0;
+
+            updatePreview();
+            clearStatus();
+        });
+    });
+
+    setTarget('lid');
+
+    function getOrderContainer(el) {
+        if (!el) return null;
+        return el.closest(
+            '.product__section--order, .product-card--main, .product-card__purchase'
+        );
+    }
+
+    function getCounterForOrder(order, fallbackEl) {
+        if (order) {
+            const c = order.querySelector('.j-buy-button-counter');
+            if (c) return c;
+        }
+        if (fallbackEl) {
+            const c = fallbackEl.closest('.product-card--main, .product__section--order')
+                ?.querySelector('.j-buy-button-counter');
+            if (c) return c;
+        }
+        return document.querySelector('.j-buy-button-counter');
+    }
+
+    function getNativeAddButton(order, triggerButton) {
+        const selectors = '.j-buy-button-add';
+        const fromTrigger = triggerButton
+            ?.closest('.product-order__block--buy, .product-card__purchase, .product__section--order, .product-card--main')
+            ?.querySelector(selectors);
+        if (fromTrigger) return fromTrigger;
+
+        const fromOrder = order?.querySelector(selectors);
+        if (fromOrder) return fromOrder;
+
+        return document.querySelector(selectors);
+    }
 
     function getScale() {
         return (parseInt(sizeInput.value, 10) || 100) / 100;
@@ -870,8 +1205,12 @@
 
         if (!halfW || !halfH) return { x: x, y: y };
 
-        const fits = (px, py) =>
-            Math.hypot(Math.abs(px) + halfW, Math.abs(py) + halfH) <= LID_RADIUS;
+        const fits = selectedTarget === 'box'
+            ? (px, py) =>
+                Math.abs(px) + halfW <= BOX_WIDTH / 2 - BOX_PADDING &&
+                Math.abs(py) + halfH <= BOX_HEIGHT / 2 - BOX_PADDING
+            : (px, py) =>
+                Math.hypot(Math.abs(px) + halfW, Math.abs(py) + halfH) <= LID_RADIUS;
 
         if (fits(x, y)) return { x: x, y: y };
 
@@ -886,11 +1225,16 @@
         return { x: x * low, y: y * low };
     }
 
-    function textFitsLid() {
+    function textFitsSurface() {
         const width = preview.offsetWidth;
         const height = preview.offsetHeight;
 
         if (!width || !height) return true;
+
+        if (selectedTarget === 'box') {
+            return width <= BOX_WIDTH - BOX_PADDING * 2 &&
+                height <= BOX_HEIGHT - BOX_PADDING * 2;
+        }
 
         return Math.hypot(width / 2, height / 2) <= LID_RADIUS;
     }
@@ -946,7 +1290,7 @@
             startY: event.clientY,
             originX: placement.x,
             originY: placement.y,
-            ratio: rect.width ? rect.width / LID_SIZE : 1
+            ratio: rect.width ? rect.width / surfaceWidth() : 1
         };
 
         try {
@@ -998,6 +1342,7 @@
     });
 
     function getProductId(counter) {
+        if (!counter) return 'unknown';
         return counter.dataset.id ||
             (counter.id || '').replace('j-buy-button-counter-', '') ||
             'unknown';
@@ -1005,7 +1350,7 @@
 
     function getProductName() {
         const heading = document.querySelector(
-            'h1.product__title, .product__title, h1'
+            'h1.product__title, .product__title, .product-card__title, h1'
         );
 
         return heading
@@ -1014,9 +1359,11 @@
     }
 
     function getProductQuantity(counter) {
-        const quantityInput = counter.querySelector(
-            '.j-product-counter, input[type="number"]'
-        );
+        const order = getOrderContainer(counter);
+        const quantityInput =
+            counter?.querySelector('.j-product-counter, input[type="number"]') ||
+            order?.querySelector('.j-product-counter, input[type="number"]') ||
+            document.querySelector('.j-product-counter, input[type="number"]');
 
         const quantity = quantityInput
             ? parseInt(quantityInput.value, 10)
@@ -1089,7 +1436,7 @@
         applyPlacement();
 
         count.textContent = value.length + ' / ' + MAX_CHARS;
-        count.classList.toggle('is-over', hasText && !textFitsLid());
+        count.classList.toggle('is-over', hasText && !textFitsSurface());
     }
 
     textarea.addEventListener('input', function () {
@@ -1110,22 +1457,37 @@
         });
     }
 
-    function updateButton() {
-        if (!activeButton || !activeInput) return;
+    function syncButtonAppearance(button, isSaved) {
+        if (!button) return;
 
-        const saved = activeInput.value.trim();
+        const iconText = isSaved ? '✓' : '✧';
+        const labelText = isSaved ? L.saved : L.button;
 
-        activeButton.innerHTML = '';
+        const iconSpan = button.querySelector('[data-tia-icon]');
+        const labelSpan = button.querySelector('[data-tia-label]');
 
-        const icon = document.createElement('span');
-        icon.textContent = saved ? '✓' : '✧';
-        icon.setAttribute('aria-hidden', 'true');
+        if (iconSpan && labelSpan) {
+            if (iconSpan.textContent !== iconText) iconSpan.textContent = iconText;
+            if (labelSpan.textContent !== labelText) labelSpan.textContent = labelText;
+        } else {
+            button.innerHTML =
+                '<span data-tia-icon aria-hidden="true">' + iconText + '</span>' +
+                '<span data-tia-label>' + labelText + '</span>';
+        }
 
-        const label = document.createElement('span');
-        label.textContent = saved ? L.saved : L.button;
+        button.classList.toggle('is-saved', !!isSaved);
+    }
 
-        activeButton.append(icon, label);
-        activeButton.classList.toggle('is-saved', !!saved);
+    function updateButtonsForProduct(counter) {
+        if (!counter) return;
+
+        const input = getProductInput(counter);
+        const saved = (input.value || counter.dataset.tiaEngraving || '').trim();
+        const order = getOrderContainer(counter) || document;
+
+        order.querySelectorAll('.tia-personalise-btn').forEach(btn => {
+            syncButtonAppearance(btn, !!saved);
+        });
     }
 
     function openPopup(counter, button) {
@@ -1133,15 +1495,18 @@
         activeButton = button;
         activeInput = getProductInput(counter);
 
-        textarea.value = activeInput.value || '';
+        textarea.value = activeInput.value || counter.dataset.tiaEngraving || '';
         contactInput.value = counter.dataset.tiaContact || '';
+
+        timelessProduct = isTimelessProduct();
+        setTarget(counter.dataset.tiaTarget === 'box' ? 'box' : 'lid');
 
         placement.manual = counter.dataset.tiaManual === '1';
         placement.x = parseFloat(counter.dataset.tiaX) || 0;
         placement.y = parseFloat(counter.dataset.tiaY) || 0;
         sizeInput.value = counter.dataset.tiaScale || 100;
 
-        updateButton();
+        updateButtonsForProduct(counter);
         clearStatus();
 
         if (typeof dialog.showModal === 'function') {
@@ -1194,10 +1559,8 @@
         return result;
     }
 
-    function addProductToCart(order) {
-        const nativeAddButton = order
-            ? order.querySelector('.j-buy-button-add')
-            : null;
+    function addProductToCart(order, triggerButton) {
+        const nativeAddButton = getNativeAddButton(order, triggerButton);
 
         if (!nativeAddButton) {
             throw new Error('Cartum Add to cart button was not found');
@@ -1257,13 +1620,125 @@
 
         const box = range.getBoundingClientRect();
 
-        const toPercent = value =>
-            lidRect.width ? Math.round(value / lidRect.width * 1000) / 10 : 0;
+        const toPercent = (value, total) =>
+            total ? Math.round(value / total * 1000) / 10 : 0;
 
         return {
-            width: toPercent(box.width),
-            height: toPercent(box.height),
+            width: toPercent(box.width, lidRect.width),
+            height: toPercent(box.height, lidRect.height),
             lines: getRenderedLines()
+        };
+    }
+
+    function renderBoxPreviewBase64(linesToDraw, scalePercent) {
+        const ratio = 3;
+        const margin = 30;
+        const boxWidth = BOX_WIDTH * ratio;
+        const boxHeight = BOX_HEIGHT * ratio;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = boxWidth + margin * 2;
+        canvas.height = boxHeight + margin * 2;
+
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return null;
+
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+
+        ctx.fillStyle = '#e9e3d9';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const boxPath = () => {
+            ctx.beginPath();
+            if (typeof ctx.roundRect === 'function') {
+                ctx.roundRect(margin, margin, boxWidth, boxHeight, 10 * ratio);
+            } else {
+                ctx.rect(margin, margin, boxWidth, boxHeight);
+            }
+        };
+
+        ctx.save();
+        boxPath();
+        ctx.clip();
+
+        const grad = ctx.createLinearGradient(margin, margin, margin + boxWidth, margin + boxHeight);
+        grad.addColorStop(0, '#f4ead8');
+        grad.addColorStop(0.6, '#e7d7bd');
+        grad.addColorStop(1, '#dbc39e');
+        ctx.fillStyle = grad;
+        ctx.fillRect(margin, margin, boxWidth, boxHeight);
+
+        ctx.strokeStyle = 'rgba(116, 83, 48, 0.05)';
+        ctx.lineWidth = Math.max(1, ratio * 1.2);
+        for (let y = margin - boxHeight; y < margin + boxHeight * 2; y += ratio * 8) {
+            ctx.beginPath();
+            ctx.moveTo(margin, y);
+            ctx.lineTo(margin + boxWidth, y + boxWidth * 0.14);
+            ctx.stroke();
+        }
+
+        /* Box lid seam */
+        ctx.strokeStyle = 'rgba(130, 98, 61, 0.35)';
+        ctx.lineWidth = Math.max(1, ratio);
+        ctx.beginPath();
+        ctx.moveTo(margin, margin + 26 * ratio);
+        ctx.lineTo(margin + boxWidth, margin + 26 * ratio);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#c9b18c';
+        ctx.lineWidth = Math.max(2, ratio * 2);
+        boxPath();
+        ctx.stroke();
+
+        ctx.fillStyle = '#594832';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `600 ${Math.round(30 * ratio)}px "Cormorant Garamond", Georgia, serif`;
+        ctx.fillText('TIA', cx, cy);
+
+        const scale = (Number(scalePercent) || 100) / 100;
+        const fontPx = 17 * scale * ratio;
+        const lineHeight = fontPx * 1.2;
+
+        const textX = cx + placement.x * ratio;
+        const textY = cy + placement.y * ratio;
+
+        ctx.font = `500 ${fontPx}px "Cormorant Garamond", Georgia, serif`;
+        ctx.fillStyle = '#594832';
+
+        const cleanLines = (Array.isArray(linesToDraw) && linesToDraw.length
+            ? linesToDraw
+            : textarea.value.split('\n')).slice(0, 12);
+
+        const totalHeight = cleanLines.length * lineHeight;
+        let startY = textY - totalHeight / 2 + lineHeight / 2;
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(89, 72, 50, 0.25)';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - 14);
+        ctx.lineTo(cx, cy + 14);
+        ctx.moveTo(cx - 14, cy);
+        ctx.lineTo(cx + 14, cy);
+        ctx.stroke();
+        ctx.restore();
+
+        for (const line of cleanLines) {
+            ctx.fillText(line, textX, startY);
+            startY += lineHeight;
+        }
+
+        ctx.restore();
+
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.86);
+        const commaIdx = dataUrl.indexOf(',');
+        if (commaIdx === -1) return null;
+
+        return {
+            mime: 'image/jpeg',
+            base64: dataUrl.slice(commaIdx + 1)
         };
     }
 
@@ -1365,7 +1840,7 @@
         };
     }
 
-    function describePosition(xPercent, yPercent) {
+    function describePosition(xPercent, yPercent, target) {
         const horizontal = Math.abs(xPercent) < 2
             ? 'centred horizontally'
             : Math.abs(xPercent) + '% ' + (xPercent < 0 ? 'left' : 'right') + ' of the centre';
@@ -1374,7 +1849,9 @@
             ? 'at the vertical centre'
             : Math.abs(yPercent) + '% ' + (yPercent < 0 ? 'above' : 'below') + ' the centre';
 
-        return horizontal + ', ' + vertical + ' (percent of the lid diameter)';
+        return horizontal + ', ' + vertical + (target === 'box'
+            ? ' (percent of the gift box width/height)'
+            : ' (percent of the lid diameter)');
     }
 
     saveButton.addEventListener('click', async function () {
@@ -1389,8 +1866,11 @@
             return;
         }
 
-        if (!textFitsLid()) {
-            showStatus(L.tooLong, 'error');
+        if (!textFitsSurface()) {
+            showStatus(
+                selectedTarget === 'box' ? L.tooLongBox : L.tooLongLid,
+                'error'
+            );
             textarea.focus();
             return;
         }
@@ -1403,10 +1883,8 @@
 
         if (!activeProduct || !activeInput) return;
 
-        const order = activeProduct.closest('.product__section--order');
-        const nativeAddButton = order
-            ? order.querySelector('.j-buy-button-add')
-            : null;
+        const order = getOrderContainer(activeProduct);
+        const nativeAddButton = getNativeAddButton(order, activeButton);
 
         if (!nativeAddButton) {
             showStatus(L.error, 'error');
@@ -1423,23 +1901,25 @@
         const productUrl = window.location.href;
         const quantity = getProductQuantity(activeProduct);
 
-        const positionX = Math.round(placement.x / LID_SIZE * 1000) / 10;
-        const positionY = Math.round(placement.y / LID_SIZE * 1000) / 10;
+        const positionX = Math.round(placement.x / surfaceWidth() * 1000) / 10;
+        const positionY = Math.round(placement.y / surfaceHeight() * 1000) / 10;
 
         const measure = measureText();
-        const previewShot = renderLidPreviewBase64(measure.lines, Math.round(getScale() * 100));
+        const previewShot = selectedTarget === 'box'
+            ? renderBoxPreviewBase64(measure.lines, Math.round(getScale() * 100))
+            : renderLidPreviewBase64(measure.lines, Math.round(getScale() * 100));
 
         const payload = {
             engraving: value,
-            placement: 'Gift box wooden lid',
+            placement: selectedTarget === 'box' ? 'Gift box' : 'Wooden lid',
 
             positionX: positionX,
             positionY: positionY,
-            positionNote: describePosition(positionX, positionY),
+            positionNote: describePosition(positionX, positionY, selectedTarget),
             textSize: Math.round(getScale() * 100),
             fontFamily: 'Cormorant Garamond',
             textAlign: 'center',
-            fontSizePercent: Math.round(17 * getScale() / LID_SIZE * 10000) / 100,
+            fontSizePercent: Math.round(17 * getScale() / surfaceWidth() * 10000) / 100,
             textBoxWidth: measure.width,
             textBoxHeight: measure.height,
             lines: measure.lines,
@@ -1472,12 +1952,17 @@
             activeProduct.dataset.tiaX = String(placement.x);
             activeProduct.dataset.tiaY = String(placement.y);
             activeProduct.dataset.tiaScale = String(Math.round(getScale() * 100));
+            activeProduct.dataset.tiaTarget = selectedTarget;
 
-            nativeAddButton.dataset.tiaEngraving = value;
+            if (order) {
+                order.querySelectorAll('.j-buy-button-add').forEach(btn => {
+                    btn.dataset.tiaEngraving = value;
+                });
+            }
 
-            updateButton();
+            updateButtonsForProduct(activeProduct);
 
-            addProductToCart(order);
+            addProductToCart(order, activeButton);
 
             closePopup();
             showToast();
@@ -1496,7 +1981,7 @@
 
         textarea.value = '';
 
-        if (activeInput) {
+        if (activeInput && activeProduct) {
             activeInput.value = '';
             delete activeProduct.dataset.tiaEngraving;
             delete activeProduct.dataset.tiaContact;
@@ -1504,72 +1989,140 @@
             delete activeProduct.dataset.tiaX;
             delete activeProduct.dataset.tiaY;
             delete activeProduct.dataset.tiaScale;
+            delete activeProduct.dataset.tiaTarget;
         }
 
-        const buyButton = activeProduct?.closest(
-            '.product__section--order'
-        )?.querySelector('.j-buy-button-add');
-
-        if (buyButton) {
-            delete buyButton.dataset.tiaEngraving;
+        const order = getOrderContainer(activeProduct);
+        if (order) {
+            order.querySelectorAll('.j-buy-button-add').forEach(btn => {
+                delete btn.dataset.tiaEngraving;
+            });
         }
 
         contactInput.value = '';
         resetPlacement();
+        setTarget('lid');
 
         updatePreview();
-        updateButton();
+        updateButtonsForProduct(activeProduct);
         clearStatus();
         closePopup();
     });
 
-    function initialiseProduct() {
-        const orders = document.querySelectorAll(
-            '.product__section--order'
-        );
+    function createPersonaliseButton(counter, isMobileClone) {
+        const button = document.createElement('button');
 
-        orders.forEach(order => {
-            const addButton = order.querySelector(
-                '.product-order__block--buy .j-buy-button-add'
-            );
+        button.type = 'button';
+        button.className = 'tia-personalise-btn' + (isMobileClone ? ' tia-personalise-btn--mobile' : '');
+        button.setAttribute('aria-label', L.button);
 
-            const counter = order.querySelector(
-                '.j-buy-button-counter'
-            );
+        button.innerHTML =
+            '<span data-tia-icon aria-hidden="true">✧</span>' +
+            '<span data-tia-label>' + L.button + '</span>';
 
-            if (!addButton || !counter) return;
-            if (order.querySelector('.tia-personalise-btn')) return;
-
-            const button = document.createElement('button');
-
-            button.type = 'button';
-            button.className = 'tia-personalise-btn';
-            button.setAttribute('aria-label', L.button);
-
-            button.innerHTML =
-                '<span aria-hidden="true">✧</span>' +
-                '<span>' + L.button + '</span>';
-
-            const input = getProductInput(counter);
-
-            button.addEventListener('click', function () {
-                openPopup(counter, button);
-            });
-
-            addButton.insertAdjacentElement('afterend', button);
-
-            activeProduct = counter;
-            activeButton = button;
-            activeInput = input;
-
-            updateButton();
+        button.addEventListener('click', function () {
+            openPopup(counter, button);
         });
+
+        return button;
+    }
+
+    function getInsertTarget(addButton, isMobileLayout) {
+        const purchaseRow = addButton.closest('.product-card__purchase');
+        if (purchaseRow && isMobileLayout) return purchaseRow;
+
+        return addButton.closest('.product-card__buy-button') || addButton;
+    }
+
+    function initialiseProduct() {
+        if (isSyncingButtons) return;
+        isSyncingButtons = true;
+
+        try {
+            const isMobileLayout = window.matchMedia('(max-width: 768px)').matches;
+            const containers = document.querySelectorAll(
+                '.product__section--order, .product-card--main'
+            );
+
+            if (containers.length) {
+                containers.forEach(order => {
+                    const counter = getCounterForOrder(order);
+                    if (!counter) return;
+
+                    const input = getProductInput(counter);
+                    const buyBlocks = order.querySelectorAll(
+                        '.product-order__block--buy, .product-card__purchase'
+                    );
+                    let mounted = false;
+
+                    buyBlocks.forEach((block, index) => {
+                        const addButton = block.querySelector('.j-buy-button-add');
+                        if (!addButton) return;
+
+                        const insertAfter = getInsertTarget(addButton, isMobileLayout);
+                        const existing =
+                            block.querySelector('.tia-personalise-btn') ||
+                            (insertAfter.nextElementSibling?.classList?.contains('tia-personalise-btn')
+                                ? insertAfter.nextElementSibling
+                                : null);
+
+                        if (existing) {
+                            mounted = true;
+                            return;
+                        }
+
+                        const button = createPersonaliseButton(counter, index > 0 || isMobileLayout);
+                        insertAfter.insertAdjacentElement('afterend', button);
+                        mounted = true;
+
+                        activeProduct = counter;
+                        activeButton = button;
+                        activeInput = input;
+                    });
+
+                    if (!mounted) {
+                        const fallbackAddButton = order.querySelector('.j-buy-button-add');
+                        if (fallbackAddButton && !order.querySelector('.tia-personalise-btn')) {
+                            const insertAfter = getInsertTarget(fallbackAddButton, isMobileLayout);
+                            const button = createPersonaliseButton(counter, true);
+                            insertAfter.insertAdjacentElement('afterend', button);
+
+                            activeProduct = counter;
+                            activeButton = button;
+                            activeInput = input;
+                        }
+                    }
+
+                    updateButtonsForProduct(counter);
+                });
+                return;
+            }
+
+            document.querySelectorAll('.j-buy-button-add').forEach(addButton => {
+                const order = getOrderContainer(addButton) || document.body;
+                const counter = getCounterForOrder(order, addButton);
+                if (!counter) return;
+                if (order.querySelector('.tia-personalise-btn')) return;
+
+                const insertAfter = getInsertTarget(addButton, isMobileLayout);
+                const button = createPersonaliseButton(counter, true);
+                insertAfter.insertAdjacentElement('afterend', button);
+
+                activeProduct = counter;
+                activeButton = button;
+                activeInput = getProductInput(counter);
+                updateButtonsForProduct(counter);
+            });
+        } finally {
+            isSyncingButtons = false;
+        }
     }
 
     function start() {
         initialiseProduct();
 
         const observer = new MutationObserver(function () {
+            if (isSyncingButtons) return;
             initialiseProduct();
         });
 

@@ -278,7 +278,7 @@ function buildPlainText(fields, hasPreviewImage, options = {}) {
     `Contact: ${contact}`,
     `Product: ${productName || productId} (ID: ${productId}, Qty: ${quantity})`,
     `Product URL: ${productUrl}`,
-    `Area: ${area || "Gift box wooden lid"}`,
+    `Area: ${area || "Engraving"}`,
     `Engraving (${engraving.length} chars):`,
     engraving,
     "",
@@ -339,10 +339,10 @@ function buildHtmlEmail(fields, hasPreviewImage, options = {}) {
         <td style="padding:0 32px 24px;">
           <div style="border:1px solid #ebe8e3;background:#fafafa;border-radius:12px;padding:24px;text-align:center;">
             <div style="font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:#7a756f;margin-bottom:14px;">
-              Lid Placement Preview
+              Engraving Placement Preview
             </div>
             <img src="cid:engraving-preview"
-                 alt="Engraving placement preview on TIA wooden lid"
+                 alt="Engraving placement preview"
                  style="display:block;margin:0 auto;width:100%;max-width:340px;height:auto;border-radius:10px;border:1px solid #e6e2dc;">
           </div>
         </td>
@@ -405,7 +405,7 @@ function buildHtmlEmail(fields, hasPreviewImage, options = {}) {
             <td style="padding:24px 32px 18px;">
               <div style="border:1px solid #ebe8e3;border-left:3px solid #1e1c1a;background:#ffffff;border-radius:10px;padding:20px 22px;">
                 <div style="font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:#7a756f;margin-bottom:8px;">
-                  Engraving Text · ${escapeHtml(area || "Wooden Lid")}
+                  Engraving Text · ${escapeHtml(area || "Engraving")}
                 </div>
                 <div style="font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-size:26px;line-height:1.35;color:#1e1c1a;font-style:italic;">
                   “${formattedEngraving}”
