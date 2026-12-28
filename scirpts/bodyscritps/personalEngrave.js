@@ -357,6 +357,7 @@
         noLidNote.hidden = !timelessProduct;
 
         $('tia-p-hint').textContent = isBox ? L.hintBox : L.hintLid;
+        $('tia-p-hint').hidden = timelessProduct;
         $('tia-p-drag-hint-text').textContent =
             isBox ? L.dragHintBox : L.dragHintLid;
     }
