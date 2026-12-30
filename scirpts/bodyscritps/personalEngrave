@@ -2,7 +2,9 @@
      TIA CANDLES — PRODUCT PERSONALISATION + AWS LAMBDA
      Horoshop / Cartum
      Paste immediately after opening <body> tag.
-     v6.3: wide two-column popup on desktop, large preview;
+     v6.4: Personalise button only on a single product page,
+         never on catalog/category listings;
+         wide two-column popup on desktop, large preview;
          mobile layout fits iPhone Safari viewport without scroll;
          fits laptop and phone screens without scrolling
          (Save always visible, sticky actions);
@@ -2292,11 +2294,37 @@ a[href^="#features-"] { display: none !important; }
         return addButton.closest('.product-card__buy-button') || addButton;
     }
 
+    function isSingleProductPage() {
+        /* The script is loaded site-wide, but Personalise belongs only
+           on a single product page. Catalog/category pages (many candles
+           of a series) also have a buy button in every card on mobile,
+           and the fallback below used to drop one stray button between
+           the first cards there. Product pages carry product meta
+           (verified live: <meta property="product:category">), the main
+           product title and the main order container; listings carry
+           none of those. */
+        if (document.querySelector(
+            'meta[property="product:category"], ' +
+            'meta[property="og:type"][content="product"], ' +
+            'h1.product__title'
+        )) return true;
+
+        return !!document.querySelector(
+            '.product__section--order, .product-card--main'
+        );
+    }
+
     function initialiseProduct() {
         if (isSyncingButtons) return;
         isSyncingButtons = true;
 
         try {
+            if (!isSingleProductPage()) {
+                document.querySelectorAll('.tia-personalise-btn')
+                    .forEach(btn => btn.remove());
+                return;
+            }
+
             const isMobileLayout = window.matchMedia('(max-width: 768px)').matches;
             const containers = document.querySelectorAll(
                 '.product__section--order, .product-card--main'
