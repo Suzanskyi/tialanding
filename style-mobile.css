@@ -154,8 +154,7 @@
   /* SKU: hide every code/sku variant in the mobile template */
   body [class*="__code"],
   body [class*="-code"],
-  body [class*="sku"],
-  body [class*="article"] {
+  body [class*="sku"] {
     display: none !important;
   }
   /* Buy row: whatever wraps the counter + add button stretches full width */
