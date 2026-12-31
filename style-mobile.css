@@ -1,97 +1,144 @@
 @media (max-width: 768px) {
-  .tia-p-dialog {
-    max-width: 100%;
-    padding: 16px;
-    border-radius: 14px;
+  /* Personalise button — mobile: full width, own line under Add to cart */
+  .tia-personalise-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 10px 0 0 !important;
+    padding: 12px 20px !important;
+    font-size: 15px !important;
+    border-radius: 999px !important;
+    box-sizing: border-box;
   }
 
-  .tia-p-title {
-    font-size: 18px;
-    margin-bottom: 10px;
+  /* Hide SKU on product page (mobile) */
+  .product-header__code,
+  .product-header__code--mobile {
+    display: none !important;
   }
 
-  .tia-p-preview {
-    margin-bottom: 12px;
+  /* Product title */
+  .product-header__title {
+    font-size: 24px;
+    line-height: 1.25;
   }
 
-  .tia-p-preview-text {
-    max-width: 84px;
-    font-size: calc(12px * var(--tia-scale));
-    letter-spacing: 2px;
+  /* Product gallery */
+  .product-gallery {
+    margin: 0 -15px;
   }
 
-  .tia-p-drag-hint {
-    font-size: 11px;
+  .product-gallery__image img {
+    width: 100%;
+    height: auto;
   }
 
-  .tia-p-label {
-    margin: 0 0 3px;
-    font-size: 12px;
+  /* Price block */
+  .product-order__price {
+    font-size: 22px;
+    font-weight: 700;
   }
 
-  .tia-p-textarea {
-    min-height: 54px;
-    height: 54px;
-    padding: 8px 10px;
-    font-size: 14px;
+  .product-order__old-price {
+    font-size: 16px;
+    color: #999;
+    text-decoration: line-through;
+  }
+
+  .product-order__block--buy {
+    padding: 16px 0;
+  }
+
+  .j-buy-button-counter {
+    height: 48px;
+  }
+
+  .j-buy-button-add .btn {
+    height: 48px;
+    font-size: 16px;
+    padding: 0 24px;
+  }
+
+  @media (max-width: 480px) {
+    .product-header__title {
+      font-size: 21px;
+    }
+
+    .product-order__price {
+      font-size: 20px;
+    }
+
+    .j-buy-button-add .btn {
+      width: 100%;
+      margin-top: 10px;
+    }
+  }
+
+  /* Catalog cards */
+  .catalogCard {
+    padding: 10px;
+  }
+
+  .catalogCard__title {
+    font-size: 15px;
     line-height: 1.3;
-    resize: none;
   }
 
-  .tia-p-meta {
-    margin-top: 2px;
-    font-size: 11px;
+  .catalogCard__price {
+    font-size: 16px;
   }
 
-  .tia-p-size {
-    margin-top: 0;
+  /* Header */
+  .header__logo img {
+    max-height: 44px;
+    width: auto;
+  }
+
+  /* Forms */
+  input[type="text"],
+  input[type="tel"],
+  input[type="email"],
+  textarea,
+  select {
+    font-size: 16px; /* prevents iOS zoom on focus */
+  }
+
+  /* Footer */
+  .footer__nav {
+    flex-direction: column;
     gap: 8px;
   }
 
-  .tia-p-size input[type="range"] {
-    height: 18px;
+  /* Breadcrumbs */
+  .breadcrumbs {
+    font-size: 13px;
+    overflow-x: auto;
+    white-space: nowrap;
   }
 
-  .tia-p-contact-wrap {
-    margin-top: 0;
+  /* Reviews */
+  .p-review__body {
+    padding: 14px 16px;
+    border-radius: 12px;
   }
 
-  .tia-p-contact {
-    min-height: 38px;
-    height: 38px;
-    padding: 7px 10px;
-    font-size: 14px;
+  .reviews__add-comment {
+    padding: 14px;
   }
 
-  .tia-p-note {
+  /* Hide timetable on mobile */
+  .timetable {
     display: none;
   }
-
-  .tia-p-status {
-    margin: 0;
-    padding: 6px 8px;
-    font-size: 12px;
-  }
-
-  .tia-p-actions {
-    flex-direction: row;
-    gap: 8px;
-    margin-top: auto;
-    padding-top: 4px;
-  }
-
-  .tia-p-save,
-  .tia-p-remove {
-    min-height: 40px;
-    padding: 8px 12px;
-    font-size: 12px;
-  }
 }
+
 
 /* Mobile product page fixes 2026-12-30: SKU hidden, bigger logo,
    no empty space around the product photo, full-width buy row */
 @media (max-width: 1024px) {
-  /* SKU is not shown at all */
+  /* SKU: hide every code/sku variant */
   body .product-header__code,
   body .product-header__code--mobile {
     display: none !important;
@@ -103,6 +150,7 @@
     height: auto !important;
     max-height: none !important;
   }
+
   body header [class*="logo"] img,
   body .header [class*="logo"] img,
   body .header__logo img,
@@ -134,57 +182,64 @@
     max-width: 100% !important;
     gap: 10px !important;
   }
+
   body .product-card__purchase .j-buy-button-counter,
   body .product-order__block--buy .j-buy-button-counter {
     flex: 0 0 auto !important;
   }
+
   body .product-card__purchase .j-buy-button-add,
   body .product-order__block--buy .j-buy-button-add {
     flex: 1 1 auto !important;
     width: auto !important;
     min-width: 0 !important;
   }
+
   body .j-buy-button-add .btn,
   body .j-buy-button-add button {
     width: 100% !important;
   }
-}
 
-@media (max-width: 1024px) {
-  /* SKU: hide every code/sku variant in the mobile template */
-  body [class*="__code"],
-  body [class*="-code"],
-  body [class*="sku"] {
-    display: none !important;
-  }
-  /* Buy row: whatever wraps the counter + add button stretches full width */
-  body *:has(> .j-buy-button-add),
-  body *:has(> .product-card__buy-button) {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    gap: 10px !important;
-  }
-  body .j-buy-button-add,
-  body .product-card__buy-button {
-    flex: 1 1 auto !important;
-    width: auto !important;
-    min-width: 0 !important;
-  }
-  body .j-buy-button-add > *,
-  body .product-card__buy-button > * {
-    width: 100% !important;
-  }
-  /* Personalise button must stay visible, full width under the buy row */
-  body .tia-personalise-btn {
-    display: inline-flex !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    flex: 1 0 100% !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    margin: 8px 0 0 !important;
+  @media (max-width: 1024px) {
+    /* SKU: hide every code/sku variant in the mobile template */
+    body [class*="__code"],
+    body [class*="-code"],
+    body [class*="sku"] {
+      display: none !important;
+    }
+
+    /* Buy row: whatever wraps the counter + add button stretches full width */
+    body *:has(> .j-buy-button-add),
+    body *:has(> .product-card__buy-button) {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      gap: 10px !important;
+    }
+
+    body .j-buy-button-add,
+    body .product-card__buy-button {
+      flex: 1 1 auto !important;
+      width: auto !important;
+      min-width: 0 !important;
+    }
+
+    body .j-buy-button-add > *,
+    body .product-card__buy-button > * {
+      width: 100% !important;
+    }
+
+    /* Personalise button must stay visible, full width under the buy row */
+    body .tia-personalise-btn {
+      display: inline-flex !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      flex: 1 0 100% !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 8px 0 0 !important;
+    }
   }
 }
