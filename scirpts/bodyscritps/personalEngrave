@@ -2,7 +2,9 @@
      TIA CANDLES — PRODUCT PERSONALISATION + AWS LAMBDA
      Horoshop / Cartum
      Paste immediately after opening <body> tag.
-     v6.5: buy-row alignment up to 1024px (counter + Add to cart
+     v6.6: Personalise also mounts in the "In cart" state
+         (text-based buy-button fallback);
+         v6.5: buy-row alignment up to 1024px (counter + Add to cart
          in one row, Personalise full width below, no stagger);
          v6.4: Personalise button only on a single product page,
          never on catalog/category listings;
@@ -2416,7 +2418,21 @@ a[href^="#features-"] { display: none !important; }
                     });
 
                     if (!mounted) {
-                        const fallbackAddButton = order.querySelector('.j-buy-button-add');
+                        /* "In cart" state: Horoshop rebuilds the buy
+                           block and the .j-buy-button-add class can be
+                           gone, so fall back to finding the buy button
+                           by its visible text inside the order block. */
+                        let fallbackAddButton = order.querySelector('.j-buy-button-add');
+                        if (!fallbackAddButton) {
+                            const candidates = order.querySelectorAll('button, a, [role="button"]');
+                            for (const el of candidates) {
+                                const label = (el.textContent || '').trim();
+                                if (/^(add to cart|in cart|купити|в кошику|у кошику|in winkelwagen|do koszyka|w koszyku)$/i.test(label)) {
+                                    fallbackAddButton = el;
+                                    break;
+                                }
+                            }
+                        }
                         if (fallbackAddButton && !order.querySelector('.tia-personalise-btn')) {
                             const insertAfter = getInsertTarget(fallbackAddButton, isMobileLayout);
                             const button = createPersonaliseButton(counter, true);
