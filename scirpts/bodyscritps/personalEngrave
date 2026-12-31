@@ -2,7 +2,8 @@
      TIA CANDLES — PRODUCT PERSONALISATION + AWS LAMBDA
      Horoshop / Cartum
      Paste immediately after opening <body> tag.
-     v6.6: Personalise also mounts in the "In cart" state
+     v6.7: global In-cart fallback if no button mounted;
+         v6.6: Personalise also mounts in the "In cart" state
          (text-based buy-button fallback);
          v6.5: buy-row alignment up to 1024px (counter + Add to cart
          in one row, Personalise full width below, no stagger);
@@ -2446,7 +2447,8 @@ a[href^="#features-"] { display: none !important; }
 
                     updateButtonsForProduct(counter);
                 });
-                return;
+                if (document.querySelector('.tia-personalise-btn')) return;
+                /* else fall through to the global fallback below */
             }
 
             document.querySelectorAll('.j-buy-button-add').forEach(addButton => {
@@ -2464,6 +2466,39 @@ a[href^="#features-"] { display: none !important; }
                 activeInput = getProductInput(counter);
                 updateButtonsForProduct(counter);
             });
+
+            /* Global fallback (e.g. "In cart" state, where Horoshop
+               rebuilds the buy block with different classes):
+               single product page but still no button — find the buy
+               button by visible text anywhere and mount next to it. */
+            if (!document.querySelector('.tia-personalise-btn')) {
+                const candidates = document.querySelectorAll('button, a, [role="button"]');
+                let buyButton = null;
+                for (const el of candidates) {
+                    const label = (el.textContent || '').trim().toLowerCase();
+                    if (label === 'in cart' || label === 'add to cart' ||
+                        label.includes('in cart') || label.includes('add to cart')) {
+                        buyButton = el;
+                        break;
+                    }
+                }
+                if (buyButton) {
+                    const counter =
+                        document.querySelector('.j-buy-button-counter') ||
+                        buyButton.closest('form') ||
+                        buyButton.parentElement;
+                    if (counter) {
+                        const button = createPersonaliseButton(counter, isMobileLayout);
+                        const insertAfter =
+                            buyButton.closest('.product-card__buy-button') || buyButton;
+                        insertAfter.insertAdjacentElement('afterend', button);
+                        activeProduct = counter;
+                        activeButton = button;
+                        activeInput = getProductInput(counter);
+                        updateButtonsForProduct(counter);
+                    }
+                }
+            }
         } finally {
             isSyncingButtons = false;
         }
